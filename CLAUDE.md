@@ -30,3 +30,6 @@ Solo lectura; no tiene permisos propios.
 ## Pendientes vistos al escribir esto (21/10/2026)
 - Quedan comentarios que mencionan Apps Script y una constante de hoja de Google sin uso en `final`.
 - Errata en empaque: "Auditoraes que más lo detectan".
+
+## Botones por persona (desde el 02/12/2026)
+Bloque `lives-botones` (id `lsBotJs`) en `cliente/dashboard-cliente.html`, `final/dashboard-final.html`, `inspeccion/dashboard-inspeccion.html`, `lineas/dashboard-lineas.html`, `empaque/dashboard-empaque.html`; cada pantalla declara sus botones en `window.LS_BOT`. Códigos `ACL-`, `AEM-`, `AFI-`, `AIN-`, `ALI-` en `registra_herramientas` (modo `boton`); quién los tiene, en `bot_permisos`; puerta `bot_api`. Se manejan en el Administrador de usuarios. Mientras `libre_hoy` sea verdadero solo anotan el uso, no bloquean. Es candado de pantalla: lo que guarda conserva además su permiso. Si se cambia el texto, id u `onclick` de un botón, revisar su selector.
