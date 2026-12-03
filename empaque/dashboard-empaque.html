@@ -4435,17 +4435,25 @@ var SB_A_CSV = {
   muestra_contable:'MUESTRA_CONTABLE', captura:'CAPTURA'
 };
 
-/* Lee la vista completa para este tipo, de mil en mil. */
+/* Dónde se parte la lectura. Los ID «H» son historia fija; los «A» son los que crecen.
+   Solo reparten el trabajo: los tramos no se pisan ni dejan huecos, y si un tramo pasa
+   de mil filas se sigue leyendo, así que no hay que mantener esta lista. */
+var SB_CORTES = ['A9', 'H2026-22200'];
+var SB_A_LA_VEZ = 3;   // partes que se piden al mismo tiempo
+
+/* Lee la vista completa para este tipo, de mil en mil y por tramos de ID, de 3 en 3
+   (03/12/2026: antes cada parte esperaba a la anterior). Dentro de un tramo, cada
+   parte empieza donde terminó la anterior; no se pide "saltando N filas" porque eso
+   obligaba a la base a reordenar todo el tipo y se pasaba del tiempo límite. */
 function sbLeerTodo(){
-  var todas=[];
   var select=Object.keys(SB_A_CSV).join(',');
-  /* Se lee por partes siguiendo el ID: cada parte empieza donde terminó la
-     anterior. Pedir "saltando N filas" obligaba a la base a reordenar todo el
-     tipo en cada parte y, con miles de auditorías, se pasaba del tiempo límite. */
-  function pagina(desdeId){
+  var tramos=[], listos=[], sig=0, falla=false;
+  for(var i=0;i<=SB_CORTES.length;i++) tramos.push([i?SB_CORTES[i-1]:'', i<SB_CORTES.length?SB_CORTES[i]:'']);
+  function pagina(k,desdeId){
     var url=SB_URL+'/rest/v1/publico_auditorias?select='+encodeURIComponent(select)+
             '&tipo_auditoria=eq.'+SB_TIPO+
             (desdeId ? '&id_auditoria=gt.'+encodeURIComponent(desdeId) : '')+
+            (tramos[k][1] ? '&id_auditoria=lte.'+encodeURIComponent(tramos[k][1]) : '')+
             '&order=id_auditoria.asc&limit='+SB_PAGINA;
     return fetch(url,{headers:{apikey:SB_KEY},cache:'no-store'})
       .then(function(r){
@@ -4453,11 +4461,20 @@ function sbLeerTodo(){
         return r.json();
       })
       .then(function(lote){
-        todas=todas.concat(lote);
-        return lote.length===SB_PAGINA ? pagina(lote[lote.length-1].id_auditoria) : todas;
+        listos[k]=listos[k].concat(lote);
+        if(falla) return;
+        if(lote.length===SB_PAGINA) return pagina(k,lote[lote.length-1].id_auditoria);
       });
   }
-  return pagina('');
+  function turno(){
+    if(falla||sig>=tramos.length) return Promise.resolve();
+    var k=sig++; listos[k]=[];
+    return pagina(k,tramos[k][0]).then(turno);
+  }
+  var turnos=[];
+  for(var n=0;n<SB_A_LA_VEZ;n++) turnos.push(turno());
+  return Promise.all(turnos).then(function(){ return [].concat.apply([],listos); },
+                                 function(e){ falla=true; throw e; });
 }
 
 /* Hora de la última revisión de la copia: "16/09 08:33", hora de Lima. */

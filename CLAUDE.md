@@ -36,3 +36,6 @@ Bloque `lives-botones` (id `lsBotJs`) en `cliente/dashboard-cliente.html`, `fina
 
 ## Una sola entrada con pestañas (03/12/2026)
 `index.html` reúne Líneas, Empaque, Servicio de Inspección y Cliente: cada pestaña abre su dashboard sin cambios (marco propio, se conserva con sus filtros al cambiar). Las pestañas se prenden por persona con `ALI-VER`, `AEM-VER`, `AIN-VER` y `ACL-VER`. Botón «+ Registrar»: abre `lives-registro-auditorias/registro.html` en una ventana (ahí se elige el tipo); sale solo con `registro_puede()`; al cerrar, si se guardó algo, se vuelven a leer. La barra lleva la clase `ventana` para que lives-franja no la mueva. Los links directos de cada dashboard siguen.
+
+## Lectura de 3 en 3 (03/12/2026)
+`sbLeerTodo` de Líneas, Empaque, Inspección y Cliente pide las partes de `publico_auditorias` por tramos de ID, hasta 3 a la vez (`SB_A_LA_VEZ`), en vez de una tras otra. `SB_CORTES` solo reparte el trabajo: los tramos no se pisan ni dejan huecos, y si uno pasa de mil filas se sigue leyendo; no hay que mantener la lista. `final` sigue como antes.
