@@ -33,3 +33,6 @@ Solo lectura; no tiene permisos propios.
 
 ## Botones por persona (desde el 02/12/2026)
 Bloque `lives-botones` (id `lsBotJs`) en `cliente/dashboard-cliente.html`, `final/dashboard-final.html`, `inspeccion/dashboard-inspeccion.html`, `lineas/dashboard-lineas.html`, `empaque/dashboard-empaque.html`; cada pantalla declara sus botones en `window.LS_BOT`. Códigos `ACL-`, `AEM-`, `AFI-`, `AIN-`, `ALI-` en `registra_herramientas` (modo `boton`); quién los tiene, en `bot_permisos`; puerta `bot_api`. Se manejan en el Administrador de usuarios. Mientras `libre_hoy` sea verdadero solo anotan el uso, no bloquean. Es candado de pantalla: lo que guarda conserva además su permiso. Si se cambia el texto, id u `onclick` de un botón, revisar su selector.
+
+## Una sola entrada con pestañas (03/12/2026)
+`index.html` reúne Líneas, Empaque, Servicio de Inspección y Cliente: cada pestaña abre su dashboard sin cambios (marco propio, se conserva con sus filtros al cambiar). Las pestañas se prenden por persona con `ALI-VER`, `AEM-VER`, `AIN-VER` y `ACL-VER`. Botón «+ Registrar»: abre `lives-registro-auditorias/registro.html` en una ventana (ahí se elige el tipo); sale solo con `registro_puede()`; al cerrar, si se guardó algo, se vuelven a leer. La barra lleva la clase `ventana` para que lives-franja no la mueva. Los links directos de cada dashboard siguen.
