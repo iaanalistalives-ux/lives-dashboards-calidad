@@ -39,3 +39,12 @@ Bloque `lives-botones` (id `lsBotJs`) en `cliente/dashboard-cliente.html`, `fina
 
 ## Lectura de 3 en 3 (03/12/2026)
 `sbLeerTodo` de Líneas, Empaque, Inspección y Cliente pide las partes de `publico_auditorias` por tramos de ID, hasta 3 a la vez (`SB_A_LA_VEZ`), en vez de una tras otra. `SB_CORTES` solo reparte el trabajo: los tramos no se pisan ni dejan huecos, y si uno pasa de mil filas se sigue leyendo; no hay que mantener la lista. `final` sigue como antes.
+
+## Entrada con tabla de auditorías (10/12/2026, rama `entrada-tabla-celular`)
+`index.html` abre ahora en una tabla de auditorías, como la pantalla «Ingreso de Auditorias Acabados/Costura» de Sistemas: «Buscar por» (Fecha, Tipo, Cliente, Auditora, Resultado, OP, Estilo, Grupo, Color), «Filtro aplicado» con ✕, tabla y barra de abajo con Ver PDF, + Registrar, Modificar, Anular, Descargar Excel y Dashboard. En celular (700 px o menos) cada auditoría es una tarjeta que se abre al tocarla con sus botones, los filtros se pliegan en «Filtros ▾» y «+ Registrar» flota abajo.
+- Lee `publico_auditorias` (tipos LINEAS, SERVINSP, EMPAQUE, CLIENTE). Regla 500: sin filtro, las 500 más recientes con el total; con filtro, todas. El Excel LIVES (bloque 08 v1.11, `LS_XLS`) lee todo lo filtrado antes de armar el archivo.
+- Ver PDF: hoja con logo; las auditorías de la app (id `A…`) traen el detalle de defectos con `registro_leer`, las del histórico (`H…`) usan el texto de la fila. «Compartir PDF» (html2canvas + jsPDF desde cdnjs) e «Imprimir».
+- + Registrar: en PC abre `registro.html` (Athina, sin cambios); en celular abre `registro-movil.html`. Modificar abre la misma página con `?editar=id`. Anular llama `registro_anular_directo` con los motivos de `registro.html`. Modificar y Anular solo para auditorías de la app (`A…`) y con `registro_puede()`.
+- Dashboard: las 4 pestañas de siempre, con «← Auditorías» para volver; el link con `#lineas`, `#empaque`, `#inspeccion` o `#cliente` abre directo el dashboard. El botón Dashboard se oculta si la persona no tiene ninguna de las 4 pestañas.
+- Botones nuevos: `RAU-PDF` (Ver PDF) y `RAU-XLS` (Excel). Registrar, Modificar y Anular no tienen código: los controla `registro_puede()`.
+
