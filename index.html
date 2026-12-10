@@ -635,7 +635,7 @@ html.audOsc #audTabs button.active{color:#34D399;border-bottom-color:#34D399}htm
 <body>
 <div id="vBus">
   <div class="filtros" id="rbFil">
-    <div class="rbCel"><button type="button" class="rbB sec" id="rbFilBtn">Filtros ▾</button><button type="button" class="rbB sec" id="rbDashCel">Dashboard</button></div>
+    <div class="rbCel"><button type="button" class="rbB sec" id="rbFilBtn">Filtros ▾</button><button type="button" class="rbB sec" id="rbDashCel">Dashboard</button><button type="button" class="rbB sec rbInsBtn" id="rbInsCel">▶ Instrucciones</button></div>
     <div class="rbPor" id="rbPor"><span>Buscar por</span></div>
     <div class="rbCampo" id="rbCampo"></div>
     <div class="rbBtns"><button type="button" class="rbB" id="rbBuscar">Buscar</button><button type="button" class="rbB sec" id="rbLimpiar">Limpiar</button></div>
@@ -650,6 +650,7 @@ html.audOsc #audTabs button.active{color:#34D399;border-bottom-color:#34D399}htm
     <button type="button" class="rbB rbPuede" id="rbMod" disabled>Modificar</button>
     <button type="button" class="rbB rojo rbPuede" id="rbAnu" disabled>Anular</button>
     <button type="button" class="rbB" id="rbDash">Dashboard</button>
+    <button type="button" class="rbB sec rbInsBtn" id="rbIns">▶ Instrucciones</button>
     <span class="rbCuenta" id="rbCuenta"></span>
   </div>
   <button type="button" class="rbFab lsSubBtn" id="rbFab">+ Registrar</button>
@@ -765,7 +766,9 @@ html.lsSubSi .rbPuede{display:inline-flex!important}
 @media(min-width:701px){html.lsSubSi .rbFab{display:none!important}}
 @media(max-width:700px){
   #vBus{padding:8px 10px 90px}
-  .rbCel{display:flex;gap:8px;align-items:center;flex:1 1 200px;min-width:0}
+  .rbCel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1 1 200px;min-width:0}
+  .rbCel .rbB{flex:1 1 0}
+  #rbInsCel{flex:1 1 100%;order:3}
   .rbCel .rbB{flex:1;justify-content:center;min-height:44px}
   #vBus .filtros:not(.rbAbierto) .rbPor,#vBus .filtros:not(.rbAbierto) .rbCampo,#vBus .filtros:not(.rbAbierto) .rbBtns{display:none}
   .rbPor{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -839,7 +842,7 @@ html.lsSubSi .rbPuede{display:inline-flex!important}
   @page{size:A4 portrait;margin:10mm}
 }
 </style>
-<script>window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"ALI-VER":"#aud_lineas","AEM-VER":"#aud_empaque","AIN-VER":"#aud_inspeccion","ACL-VER":"#aud_cliente","RAU-PDF":".rbPdfBtn","RAU-XLS":"#lsXlsBtn"}};</script>
+<script>window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"ALI-VER":"#aud_lineas","AEM-VER":"#aud_empaque","AIN-VER":"#aud_inspeccion","ACL-VER":"#aud_cliente","RAU-PDF":".rbPdfBtn","RAU-XLS":"#lsXlsBtn","RAU-INS":".rbInsBtn"}};</script>
 <script>(function(){
 'use strict';
 /* Cada pestaña abre el dashboard de siempre, sin cambios; queda abierto al cambiar, con sus filtros. */
@@ -889,6 +892,10 @@ var k=location.hash.slice(1);if(T[k])window.audAbrirDash(k);
 <div class="rbModal" id="rbPdfV" role="dialog" aria-modal="true" aria-label="Reporte de auditoría"><div class="rbCaja">
   <div class="rbTop"><span class="t" id="rbPdfT">Reporte de auditoría</span><button type="button" class="rbB" id="rbPdfComp">Compartir PDF</button><button type="button" class="rbB sec" id="rbPdfImp">Imprimir</button><button type="button" class="rbB sec" id="rbPdfX">✕ Cerrar</button></div>
   <div class="rbCuerpo"><div id="rbHoja"></div></div></div></div>
+<div class="rbModal" id="rbInsV" role="dialog" aria-modal="true" aria-label="Instrucciones"><div class="rbAnu">
+  <h3>▶ Instrucciones</h3><p>Videos de cómo registrar desde el celular, ver el PDF, corregir y anular. Elige el tipo de auditoría:</p>
+  <div class="mts" id="rbInsMts"><button type="button" data-v="planta/registro_lineas_servicio.mp4">Líneas y Servicio de Inspección</button><button type="button" data-v="planta/registro_empaque.mp4">Empaque</button><button type="button" data-v="planta/registro_cliente.mp4">Cliente</button></div>
+  <div class="pie2"><button type="button" class="rbB sec" id="rbInsNo">Cerrar</button></div></div></div>
 <div class="rbModal" id="rbAnuV" role="dialog" aria-modal="true" aria-label="Anular auditoría"><div class="rbAnu">
   <h3>Anular esta auditoría</h3><p id="rbAnuQue"></p>
   <p>No se borra: queda guardada como anulada, con el motivo y quién la anuló, y deja de contar en los indicadores. Elige por qué se anula.</p>
@@ -1148,6 +1155,11 @@ $('rbPdf').onclick=function(){verPdf(R[SEL]);};
 $('rbMod').onclick=function(){var r=R[SEL];if(esVivo(r))abrirReg(r.id_auditoria);};
 $('rbAnu').onclick=function(){abrirAnular(R[SEL]);};
 $('rbDash').onclick=irDash;$('rbDashCel').onclick=irDash;
+/* 10/12/2026: «▶ Instrucciones» elige el video según el tipo de auditoría (almacén privado instrucciones-videos) */
+$('rbIns').onclick=$('rbInsCel').onclick=function(){$('rbInsV').classList.add('on');};
+$('rbInsNo').onclick=function(){$('rbInsV').classList.remove('on');};
+$('rbInsMts').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b)return;$('rbInsV').classList.remove('on');
+  if(window.lsVideoInstr)window.lsVideoInstr(b.dataset.v,'Auditorías de Planta · '+b.textContent);});
 $('rbPdfX').onclick=cerrarPdf;$('rbPdfComp').onclick=compartirPdf;
 $('rbPdfImp').onclick=function(){document.documentElement.classList.add('rbImprime');window.print();};
 window.addEventListener('afterprint',function(){document.documentElement.classList.remove('rbImprime');});
@@ -3357,5 +3369,50 @@ window.addEventListener('load',iniciar);
 }catch(e){}})();
 </script>
 <!-- ===== fin lives-excel-reporte v1 ===== -->
+<!-- ===== lives-video-instrucciones v1 · 2026-11-30 · botón «▶ Instrucciones»: abre el video de la herramienta
+     en una ventana dentro de la misma página. El video está en el almacén privado `instrucciones-videos`;
+     la pantalla pide un link que vence en 10 minutos (no hay link público ni botón de descarga). ===== -->
+<style id="lsVidCss">
+#lsVid{position:fixed;inset:0;z-index:2147483000;background:rgba(5,15,13,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:10px;}
+#lsVid.on{display:flex;}
+#lsVid .lsVidCab{width:100%;max-width:560px;display:flex;align-items:center;gap:10px;color:#fff;font:700 15px/1.3 'Segoe UI',system-ui,sans-serif;margin-bottom:8px;}
+#lsVid .lsVidCab span{flex:1;}
+#lsVid button{background:#fff;color:#B42318;border:1.5px solid #E5A3A3;border-radius:8px;padding:8px 12px;font:700 14px 'Segoe UI',system-ui,sans-serif;cursor:pointer;}
+#lsVid video{width:100%;max-width:560px;max-height:calc(100vh - 70px);background:#000;border-radius:12px;}
+#lsVid .lsVidMsg{color:#fff;font:600 14px 'Segoe UI',system-ui,sans-serif;text-align:center;max-width:420px;}
+@media (max-width:700px){button[onclick^="lsVideoInstr"]{padding:6px 10px!important;font-size:12px!important;min-height:34px!important;flex:0 0 auto!important;width:auto!important;} #lsVid{padding:6px;} #lsVid video{max-height:calc(100vh - 60px);border-radius:8px;}}
+@media print{#lsVid{display:none!important;}}
+</style>
+<script id="lsVidJs">(function(){try{
+  if(window.lsVideoInstr) return;
+  var URL_SB='https://xxfufpddgoyhbotjmaiy.supabase.co', KEY='sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ';
+  var caja=null, vid=null, msg=null, tit=null;
+  function armar(){
+    if(caja) return;
+    caja=document.createElement('div'); caja.id='lsVid'; caja.setAttribute('role','dialog'); caja.setAttribute('aria-modal','true');
+    caja.innerHTML='<div class="lsVidCab"><span></span><button type="button">✕ Cerrar</button></div>'+
+      '<div class="lsVidMsg">Cargando video…</div>'+
+      '<video controls playsinline preload="metadata" controlsList="nodownload noplaybackrate" disablePictureInPicture style="display:none"></video>';
+    document.body.appendChild(caja);
+    tit=caja.querySelector('.lsVidCab span'); msg=caja.querySelector('.lsVidMsg'); vid=caja.querySelector('video');
+    caja.querySelector('button').onclick=cerrar;
+    vid.addEventListener('contextmenu',function(e){e.preventDefault();});
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape' && caja.classList.contains('on')) cerrar(); });
+  }
+  function cerrar(){ try{ vid.pause(); vid.removeAttribute('src'); vid.load(); }catch(e){} caja.classList.remove('on'); }
+  window.lsVideoInstr=function(ruta, titulo){
+    armar(); tit.textContent=titulo||'Instrucciones'; msg.textContent='Cargando video…'; msg.style.display='block';
+    vid.style.display='none'; caja.classList.add('on');
+    var llave=(window.LIVES_SESION && window.LIVES_SESION.llave) ? window.LIVES_SESION.llave() : Promise.resolve(null);
+    llave.then(function(tk){
+      return fetch(URL_SB+'/storage/v1/object/sign/instrucciones-videos/'+ruta,{method:'POST',
+        headers:{apikey:KEY,Authorization:'Bearer '+(tk||KEY),'Content-Type':'application/json'},body:JSON.stringify({expiresIn:600})});
+    }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if(!j || !(j.signedURL||j.signedUrl)){ msg.textContent='No se pudo cargar el video. Revisa tu conexión y vuelve a intentar.'; return; }
+      msg.style.display='none'; vid.style.display='block';
+      vid.src=URL_SB+'/storage/v1'+(j.signedURL||j.signedUrl); vid.play().catch(function(){});
+    }).catch(function(){ msg.textContent='No se pudo cargar el video. Revisa tu conexión y vuelve a intentar.'; });
+  };
+}catch(e){}})();</script>
 </body>
 </html>
