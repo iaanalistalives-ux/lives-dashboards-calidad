@@ -635,7 +635,7 @@ html.audOsc #audTabs button.active{color:#34D399;border-bottom-color:#34D399}htm
 <body>
 <div id="vBus">
   <div class="filtros" id="rbFil">
-    <div class="rbCel"><button type="button" class="rbB sec" id="rbFilBtn">Filtros ▾</button><button type="button" class="rbB sec" id="rbDashCel">Dashboard</button><button type="button" class="rbB sec rbInsBtn" id="rbInsCel">▶ Instrucciones</button></div>
+    <div class="rbCel"><button type="button" class="rbB sec" id="rbFilBtn">Filtros ▾</button><button type="button" class="rbB sec" id="rbDashCel">Dashboard</button><button type="button" class="rbB sec rbPuede rbBanBtn" id="rbBanCel">Por reprocesar</button><button type="button" class="rbB sec rbInsBtn" id="rbInsCel">▶ Instrucciones</button></div>
     <div class="rbPor" id="rbPor"><span>Buscar por</span></div>
     <div class="rbCampo" id="rbCampo"></div>
     <div class="rbBtns"><button type="button" class="rbB" id="rbBuscar">Buscar</button><button type="button" class="rbB sec" id="rbLimpiar">Limpiar</button></div>
@@ -650,6 +650,7 @@ html.audOsc #audTabs button.active{color:#34D399;border-bottom-color:#34D399}htm
     <button type="button" class="rbB rbPuede" id="rbMod" disabled>Modificar</button>
     <button type="button" class="rbB rojo rbPuede" id="rbAnu" disabled>Anular</button>
     <button type="button" class="rbB rbPuede rbRepBtn" id="rbRep" disabled>Reprocesar</button>
+    <button type="button" class="rbB sec rbPuede rbBanBtn" id="rbBan">Por reprocesar</button>
     <button type="button" class="rbB" id="rbDash">Dashboard</button>
     <button type="button" class="rbB sec rbInsBtn" id="rbIns">▶ Instrucciones</button>
     <span class="rbCuenta" id="rbCuenta"></span>
@@ -757,6 +758,21 @@ table.rbT{border-collapse:collapse;width:100%;font-size:13.5px}
 .rbPill.ok{background:#ECFDF3;color:#0B5F46}.rbPill.no{background:#FEF3F2;color:#B42318}.rbPill.rep{background:#FFF4E0;color:#8A4B00}
 .rbRepCaja{max-width:640px}.rbRepL{max-height:46vh;overflow:auto;margin-bottom:6px}.rbRepL table{width:100%;border-collapse:collapse;font-size:13.5px}.rbRepL th,.rbRepL td{padding:5px 6px;border-bottom:1px solid #E3ECE9;text-align:left}.rbRepL th{background:#F1F6F4;color:#0E3B36;position:sticky;top:0}.rbRepL .n{text-align:right}
 #rbHoja .est.rep{background:#FFF4E0;color:#8A4B00}
+.rbBanCaja{max-width:980px;display:flex;flex-direction:column;max-height:96vh}
+.rbBanFil{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:10px 12px;background:#fff;border-bottom:1px solid #E3ECE9}
+.rbBanFil select,.rbBanFil input{min-height:40px;border:1px solid #D5E0DC;border-radius:8px;padding:4px 8px;font:14px Calibri,Arial,sans-serif;background:#fff;color:#0E3B36}
+.rbBanFil label{display:flex;flex-direction:column;font-size:11.5px;font-weight:700;color:#4E6B78;gap:2px}
+.rbBanFil #rbBanOp{width:90px}.rbBanFil #rbBanAud{width:150px}
+.rbBanSel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 12px;font-size:13.5px;color:#4E6B78;border-bottom:1px solid #E3ECE9}
+.rbBanSel label{display:flex;align-items:center;gap:6px;font-weight:700;color:#0E3B36}
+.rbBanSel input,.rbBanB input{width:20px;height:20px;accent-color:#0F7A5A;flex:none}
+.rbBanL{flex:1 1 auto;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.rbBanB{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid #DCE5E2;border-radius:10px;padding:10px 12px;cursor:pointer;font-size:13.5px;color:#0E3B36}
+.rbBanB.sug{border-color:#9FD3BE}.rbBanB .tx{min-width:0}.rbBanB .dt{color:#4E6B78;font-size:12.5px;margin-top:2px}
+.rbBanB .ap{font-size:12.5px;font-weight:700;margin-top:3px;color:#8A4B00}.rbBanB.sug .ap{color:#0B5F46}
+.rbBanPie{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:10px 12px;background:#fff;border-top:1px solid #E3ECE9}
+.rbBanPie .err{flex:1;color:#B42318;font-weight:700;font-size:13.5px}
+@media(max-width:700px){.rbBanCaja{max-height:none;height:100vh}.rbBanFil select{flex:1 1 100%}.rbBanFil label{flex:1 1 40%}.rbBanFil label input{width:100%}.rbBanFil #rbBanOp{flex:1 1 30%;width:auto}.rbBanFil #rbBanAud{flex:1 1 50%;width:auto}.rbBanFil #rbBanBus{flex:1 1 100%}.rbBanPie #rbBanSi{flex:1 1 100%;min-height:46px}.rbBanPie{flex-wrap:wrap}}
 @media(max-width:700px){.rbRepL table{font-size:12.5px}.rbRepL th:nth-child(1),.rbRepL td:nth-child(1),.rbRepL th:nth-child(4),.rbRepL td:nth-child(4){display:none}.rbRepL .rbPill{white-space:normal}#rbRepV .pie2{flex-wrap:wrap}#rbRepV .pie2 .rbB{flex:1 1 auto}#rbRepSi{flex:1 1 100%!important;order:-1}}
 .rbNota{font-size:12.5px;color:#6B7280;margin:6px 4px}
 .rbAcc{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;border:1px solid #DCE5E2;border-radius:12px;padding:10px 12px;margin-top:10px;box-shadow:0 -4px 12px rgba(14,59,54,.06)}
@@ -846,7 +862,7 @@ html.lsSubSi .rbPuede{display:inline-flex!important}
   @page{size:A4 portrait;margin:10mm}
 }
 </style>
-<script>window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"ALI-VER":"#aud_lineas","AEM-VER":"#aud_empaque","AIN-VER":"#aud_inspeccion","ACL-VER":"#aud_cliente","RAU-PDF":".rbPdfBtn","RAU-XLS":"#lsXlsBtn","RAU-INS":".rbInsBtn","RAU-REG":"#rbReg,#rbFab","RAU-MOD":"#rbMod,#rbCards [data-a=\"mod\"]","RAU-ANU":"#rbAnu,#rbCards [data-a=\"anu\"]","RAU-DSH":"#rbDash,#rbDashCel","RAU-REP":".rbRepBtn"}};</script>
+<script>window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"ALI-VER":"#aud_lineas","AEM-VER":"#aud_empaque","AIN-VER":"#aud_inspeccion","ACL-VER":"#aud_cliente","RAU-PDF":".rbPdfBtn","RAU-XLS":"#lsXlsBtn","RAU-INS":".rbInsBtn","RAU-REG":"#rbReg,#rbFab","RAU-MOD":"#rbMod,#rbCards [data-a=\"mod\"]","RAU-ANU":"#rbAnu,#rbCards [data-a=\"anu\"]","RAU-DSH":"#rbDash,#rbDashCel","RAU-REP":".rbRepBtn","RAU-BAN":".rbBanBtn"}};</script>
 <script>(function(){
 'use strict';
 /* Cada pestaña abre el dashboard de siempre, sin cambios; queda abierto al cambiar, con sus filtros. */
@@ -900,6 +916,15 @@ var k=location.hash.slice(1);if(T[k])window.audAbrirDash(k);
   <h3>▶ Instrucciones</h3><p>Videos de cómo registrar desde el celular, ver el PDF, corregir y anular. Elige el tipo de auditoría:</p>
   <div class="mts" id="rbInsMts"><button type="button" data-v="planta/registro_lineas_servicio.mp4">Líneas y Servicio de Inspección</button><button type="button" data-v="planta/registro_empaque.mp4">Empaque</button></div>
   <div class="pie2"><button type="button" class="rbB sec" id="rbInsNo">Cerrar</button></div></div></div>
+<div class="rbModal" id="rbBanV" role="dialog" aria-modal="true" aria-label="Por reprocesar"><div class="rbCaja rbBanCaja">
+  <div class="rbTop"><span class="t">Por reprocesar</span><button type="button" class="rbB sec" id="rbBanX">✕ Cerrar</button></div>
+  <div class="rbBanFil"><select id="rbBanTipo"><option value="">Todos los tipos</option><option value="LINEAS">Líneas</option><option value="SERVINSP">Servicio de Inspección</option><option value="EMPAQUE">Empaque</option><option value="CLIENTE">Cliente</option></select>
+    <label>Desde<input type="date" id="rbBanDe"></label><label>Hasta<input type="date" id="rbBanA"></label>
+    <input type="text" id="rbBanOp" placeholder="OP" inputmode="numeric" autocomplete="off"><input type="text" id="rbBanAud" placeholder="Auditora" autocomplete="off">
+    <button type="button" class="rbB" id="rbBanBus">Buscar</button></div>
+  <div class="rbBanSel"><label><input type="checkbox" id="rbBanTodo"> Todos</label><button type="button" class="rbB sec" id="rbBanSug">Solo los que tienen aprobada después</button><span id="rbBanCta"></span></div>
+  <div class="rbCuerpo rbBanL" id="rbBanL"></div>
+  <div class="rbBanPie"><div class="err" id="rbBanErr"></div><button type="button" class="rbB" id="rbBanSi" disabled>Marcar seleccionados</button></div></div></div>
 <div class="rbModal" id="rbRepV" role="dialog" aria-modal="true" aria-label="Reprocesar"><div class="rbAnu rbRepCaja">
   <h3>Reprocesar</h3><p id="rbRepQue"></p>
   <p id="rbRepTxt"></p>
@@ -1140,6 +1165,48 @@ function reprocesar(acc){
   }).catch(function(e){$('rbRepErr').textContent=e.message;}).then(function(){b.disabled=false;b.textContent=t0;});
 }
 
+/* ---------- Bandeja «Por reprocesar» (Rx02, 10/12/2026) ----------
+   Rechazos sin marcar, por bloque. Vienen marcados los que tienen una aprobada DESPUÉS
+   (misma OP, color y línea o PO); ella revisa y marca todos de una vez. */
+var BAN=[];
+function abrirBan(){$('rbBanV').classList.add('on');document.body.style.overflow='hidden';if(!BAN.length)buscarBan();}
+function cerrarBan(){$('rbBanV').classList.remove('on');document.body.style.overflow='';}
+function buscarBan(){
+  $('rbBanL').innerHTML='<div class="rbVacio">Buscando rechazos…</div>';$('rbBanErr').textContent='';$('rbBanSi').disabled=true;$('rbBanCta').textContent='';
+  rpc('registro_por_reprocesar',{p:{tipo:$('rbBanTipo').value,desde:$('rbBanDe').value,hasta:$('rbBanA').value,op:T($('rbBanOp').value),auditor:T($('rbBanAud').value)}}).then(function(x){
+    if(!x||!x.ok)throw new Error((x&&x.error)||'No se pudo leer.');
+    BAN=x.bloques||[];pintarBan(x.total);
+  }).catch(function(e){$('rbBanL').innerHTML='';$('rbBanErr').textContent=e.message;});
+}
+function pintarBan(total){
+  if(!BAN.length){$('rbBanL').innerHTML='<div class="rbVacio">No hay rechazos por reprocesar con este filtro.</div>';cuentaBan();return;}
+  $('rbBanL').innerHTML=BAN.map(function(b,i){
+    var e=b.tipo==='EMPAQUE',f=b.filas,n=f.length,sug=f.filter(function(y){return y.aprob;}).length;
+    var q=[TIPOS_C[b.tipo]||b.tipo,b.fecha,'OP '+(b.op||'—'),b.grupo].filter(Boolean).join(' · ');
+    var w=(b.tipo==='LINEAS'||b.tipo==='SERVINSP')?[T(b.linea),T(b.inspector)].filter(Boolean).join(' · '):[T(f[0].color),T(f[0].po)].filter(Boolean).join(' · ');
+    return '<label class="rbBanB'+(b.sugerida?' sug':'')+'"><input type="checkbox" data-i="'+i+'"'+(b.sugerida?' checked':'')+'>'+
+      '<div class="tx"><b>'+esc(q)+'</b><div>'+esc(w)+(T(b.auditor)?(' · 👤 '+esc(b.auditor)):'')+'</div>'+
+      '<div class="dt">'+n+' rechazo(s)'+(n>1?(' · '+f.map(function(y){return (e?'cajas ':'lote ')+fmt(y.lote)+' ('+fmt(y.defectuosas)+' def.)';}).join(', ')):(' · '+(e?'Cajas ':'Lote ')+fmt(f[0].lote)+' · Def. '+fmt(f[0].defectuosas)))+'</div>'+
+      '<div class="ap">'+(sug?('✓ Aprobada después: '+esc(f.filter(function(y){return y.aprob;}).map(function(y){return y.aprob;}).filter(function(v,j,a){return a.indexOf(v)===j;}).join(', '))+(sug<n?(' ('+sug+' de '+n+')'):'')):'Sin aprobada después')+'</div></div></label>';
+  }).join('')+(total>BAN.length?('<div class="rbVacio">Se muestran los '+fmt(BAN.length)+' bloques más recientes de '+fmt(total)+'. Usa las fechas para ver los demás.</div>'):'');
+  cuentaBan();
+}
+function selBan(){return Array.prototype.filter.call($('rbBanL').querySelectorAll('input[data-i]'),function(c){return c.checked;});}
+function cuentaBan(){
+  var s=selBan(),ids=0;s.forEach(function(c){ids+=BAN[+c.dataset.i].filas.length;});
+  $('rbBanCta').textContent=BAN.length?(s.length+' de '+BAN.length+' bloque(s) elegidos · '+ids+' rechazo(s)'):'';
+  $('rbBanSi').disabled=!s.length;$('rbBanSi').textContent='Marcar seleccionados'+(ids?(' ('+ids+')'):'');
+  $('rbBanTodo').checked=BAN.length>0&&s.length===BAN.length;
+}
+function marcarBan(){
+  var ids=[];selBan().forEach(function(c){BAN[+c.dataset.i].filas.forEach(function(y){ids.push(y.id);});});if(!ids.length)return;
+  var b=$('rbBanSi'),t0=b.textContent;b.disabled=true;b.textContent='Guardando…';$('rbBanErr').textContent='';
+  rpc('registro_reprocesar_varios',{p_ids:ids,p_usuario:yo()}).then(function(x){
+    if(!x||!x.ok)throw new Error((x&&x.error)||'No se pudo guardar.');
+    aviso(x.cambiadas+' rechazo(s) marcados como reprocesados.');BAN=[];buscarBan();refrescar();
+  }).catch(function(e){$('rbBanErr').textContent=e.message;b.disabled=false;b.textContent=t0;});
+}
+
 /* ---------- Anular ---------- */
 var ANU=null, MOT='';
 function abrirAnular(r){
@@ -1203,6 +1270,12 @@ $('rbPdf').onclick=function(){verPdf(R[SEL]);};
 $('rbMod').onclick=function(){var r=R[SEL];if(esVivo(r))abrirReg(r.id_auditoria);};
 $('rbAnu').onclick=function(){abrirAnular(R[SEL]);};
 $('rbRep').onclick=function(){abrirRep(R[SEL]);};
+$('rbBan').onclick=$('rbBanCel').onclick=abrirBan;$('rbBanX').onclick=cerrarBan;$('rbBanBus').onclick=function(){BAN=[];buscarBan();};
+$('rbBanOp').addEventListener('keydown',function(e){if(e.key==='Enter')$('rbBanBus').click();});$('rbBanAud').addEventListener('keydown',function(e){if(e.key==='Enter')$('rbBanBus').click();});
+$('rbBanL').addEventListener('change',cuentaBan);
+$('rbBanTodo').onchange=function(){var v=this.checked;Array.prototype.forEach.call($('rbBanL').querySelectorAll('input[data-i]'),function(c){c.checked=v;});cuentaBan();};
+$('rbBanSug').onclick=function(){Array.prototype.forEach.call($('rbBanL').querySelectorAll('input[data-i]'),function(c){c.checked=!!BAN[+c.dataset.i].sugerida;});cuentaBan();};
+$('rbBanSi').onclick=marcarBan;
 $('rbRepNo').onclick=function(){$('rbRepV').classList.remove('on');};
 $('rbRepSi').onclick=function(){reprocesar(this.dataset.acc||'marcar');};
 $('rbRepQuitar').onclick=function(){reprocesar('quitar');};
@@ -1219,7 +1292,7 @@ $('rbPdfV').addEventListener('click',function(e){if(e.target===this)cerrarPdf();
 $('rbAnuMts').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;MOT=b.textContent;Array.prototype.forEach.call(this.children,function(x){x.classList.toggle('on',x===b);});$('rbAnuOtro').value='';});
 $('rbAnuNo').onclick=function(){$('rbAnuV').classList.remove('on');};
 $('rbAnuSi').onclick=anular;
-document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if($('rbRepV').classList.contains('on'))$('rbRepV').classList.remove('on');else if($('rbAnuV').classList.contains('on'))$('rbAnuV').classList.remove('on');else if($('rbPdfV').classList.contains('on'))cerrarPdf();});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if($('rbRepV').classList.contains('on'))$('rbRepV').classList.remove('on');else if($('rbBanV').classList.contains('on'))cerrarBan();else if($('rbAnuV').classList.contains('on'))$('rbAnuV').classList.remove('on');else if($('rbPdfV').classList.contains('on'))cerrarPdf();});
 /* Registrar y Dashboard según permisos: el Dashboard sale si la persona tiene al menos una de las 4 pestañas */
 var n=0,iv=setInterval(function(){if(++n>20)clearInterval(iv);if(!document.getElementById('lsBotCss'))return;clearInterval(iv);
   var hay=Array.prototype.some.call(document.querySelectorAll('#audTabs button'),function(b){return getComputedStyle(b).display!=='none';});
