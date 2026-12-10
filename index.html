@@ -828,6 +828,8 @@ html.lsSubSi .rbPuede{display:inline-flex!important}
 .rbAnu .err{color:#B42318;font-weight:700;font-size:13.5px;min-height:18px;margin-top:6px}
 .rbAnu .pie2{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 @media(max-width:700px){.rbModal{padding:0}.rbCaja{border-radius:0;min-height:100%}#rbHoja{padding:14px}#rbHoja .datos{grid-template-columns:1fr 1fr}.rbAnu{margin:auto 10px;}}
+/* 10/12/2026: en celular el título del visor va en su propia línea y el encabezado del reporte se acomoda (logo y estado arriba, título debajo) */
+@media(max-width:700px){.rbTop .t{flex:1 1 100%;font-size:14px}.rbTop .rbB{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px}#rbHoja .enc{flex-wrap:wrap;gap:8px 12px}#rbHoja .enc img{height:28px}#rbHoja .enc .est{margin-left:auto}#rbHoja .enc .tt{flex:1 1 100%;order:3}#rbHoja .enc h1{font-size:17px}}
 @media print{
   html.rbImprime body>*:not(#rbPdfV){display:none!important}
   html.rbImprime #rbPdfV{position:static;display:block;background:none;padding:0}
