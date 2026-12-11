@@ -59,3 +59,10 @@ Bloque `lives-botones` (id `lsBotJs`) en `cliente/dashboard-cliente.html`, `fina
 - Tabla de entrada, tarjetas, PDF, filtro «Resultado» y Excel muestran «Aprobado reprocesado» (ámbar). El Excel trae en el resumen Aprobadas, Aprobadas reprocesadas, Rechazadas y % de rechazo a la primera.
 - Dashboards (Líneas, Empaque, Inspección, Cliente): el aprobado NO se junta con el aprobado reprocesado. Tarjetas: % de rechazo a la primera (rechazado + aprobado reprocesado, igual que antes), % aprobado, % aprobado reprocesado, % rechazado (sin reprocesar) y auditorías; la dona va en tres partes. Los demás gráficos siguen con el rechazo a la primera (`esRechP`), y los defectos de un aprobado reprocesado siguen contando.
 - La barra del Dashboard ya no tiene «+ Registrar»: se registra solo desde la tabla de auditorías.
+
+## R/R/A, reproceso por OP, Detalle y PDF (Rx07, 11/12/2026, pedido de Christian; rama `planta-rechazos` hasta su «sube»)
+- `publico_auditorias` trae `n_rechazos` (veces rechazado). Tabla, tarjetas y PDF FO 291 muestran la cadena (R/R/A, «Aprobado reprocesado · R/R/A», «Rechazado · R/R»).
+- «Reprocesar» de Líneas y Serv. Inspección ya no marca el bloque entero: en cada lote rechazado se elige «Aprobado reprocesado» o «Rechazado otra vez» y «Guardar» (`registro_reprocesar_directo` con `p_ids`; `rechazar` suma uno a `n_rechazos`). «Quitar la marca» sigue para todo el bloque.
+- PDF FO 291: solo salen las columnas de los defectos marcados en el bloque (orden del papel, los demás después).
+- «Detalle» y el PDF ya no esconden la sección DERIVADOS (Contaminado, Manchas otras…): en planta es un defecto normal. Solo se excluye la nota DERIVADO.
+
