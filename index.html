@@ -788,6 +788,11 @@ html[data-tema="oscuro"] #rbDetB .com{background:#0A1C19}
 @media(max-width:700px){.rbBanCaja{max-height:none;height:100vh}.rbBanFil select{flex:1 1 100%}.rbBanFil label{flex:1 1 40%}.rbBanFil label input{width:100%}.rbBanFil #rbBanOp{flex:1 1 30%;width:auto}.rbBanFil #rbBanAud{flex:1 1 50%;width:auto}.rbBanFil #rbBanBus{flex:1 1 100%}.rbBanPie #rbBanSi{flex:1 1 100%;min-height:46px}.rbBanPie{flex-wrap:wrap}}
 @media(max-width:700px){.rbRepL table{font-size:12.5px}.rbRepL th:nth-child(1),.rbRepL td:nth-child(1),.rbRepL th:nth-child(4),.rbRepL td:nth-child(4){display:none}.rbRepL .rbPill{white-space:normal}#rbRepV .pie2{flex-wrap:wrap}#rbRepV .pie2 .rbB{flex:1 1 auto}#rbRepSi{flex:1 1 100%!important;order:-1}}
 .rbNota{font-size:12.5px;color:#6B7280;margin:6px 4px}
+.rbRxB{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.rbRxB button{border:1.5px solid #D5DED9;background:#fff;border-radius:8px;padding:6px 10px;min-height:36px;font:700 12.5px/1.1 inherit;color:#33504A;cursor:pointer}
+.rbRxB button.on[data-rxa="marcar"]{background:#0F7A5A;border-color:#0F7A5A;color:#fff}
+.rbRxB button.on[data-rxa="rechazar"]{background:#B42318;border-color:#B42318;color:#fff}
+html[data-tema="oscuro"] .rbRxB button{background:#112A25;border-color:#28463F;color:#E3ECE9}
 .rbAcc{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;border:1px solid #DCE5E2;border-radius:12px;padding:10px 12px;margin-top:10px;box-shadow:0 -4px 12px rgba(14,59,54,.06)}
 .rbAcc .rbCuenta{margin-left:auto;font-size:12.5px;color:#5F726C}
 .rbPuede{display:none!important}
@@ -980,7 +985,7 @@ var k=location.hash.slice(1);if(T[k])window.audAbrirDash(k);
   <p id="rbRepTxt"></p>
   <div class="rbRepL" id="rbRepL"></div>
   <div class="err" id="rbRepErr"></div>
-  <div class="pie2"><button type="button" class="rbB sec" id="rbRepNo">Cerrar</button><button type="button" class="rbB sec" id="rbRepQuitar" style="display:none">Quitar la marca</button><button type="button" class="rbB" id="rbRepSi">Marcar como reprocesados</button></div></div></div>
+  <div class="pie2"><button type="button" class="rbB sec" id="rbRepNo">Cerrar</button><button type="button" class="rbB sec" id="rbRepQuitar" style="display:none">Quitar la marca</button><button type="button" class="rbB" id="rbRepSi">Guardar</button></div></div></div>
 <div class="rbModal" id="rbDetV" role="dialog" aria-modal="true" aria-label="Detalle de la auditoría"><div class="rbAnu">
   <h3 id="rbDetT">Detalle de la auditoría</h3><p id="rbDetQ"></p><div id="rbDetB"></div>
   <div class="pie2"><button type="button" class="rbB sec" id="rbDetX">✕ Cerrar</button></div>
@@ -997,7 +1002,7 @@ var k=location.hash.slice(1);if(T[k])window.audAbrirDash(k);
 var SB='https://xxfufpddgoyhbotjmaiy.supabase.co', KEY=window.LS_BOT.llave;
 var TIPOS={LINEAS:'Líneas de costura',SERVINSP:'Servicio de inspección',EMPAQUE:'Empaque',CLIENTE:'Cliente'};
 var TIPOS_C={LINEAS:'Líneas',SERVINSP:'Serv. Inspección',EMPAQUE:'Empaque',CLIENTE:'Cliente'};
-var COLS='tipo_auditoria,id_auditoria,fecha,cliente,grupo,estilo,color,po,lote,muestra,obs,resultado,defectos,auditor,inspector,linea,destino,cajas,op,e_cliente,n_auditoria,reproceso,captura,reprocesada_en,reprocesada_por';
+var COLS='tipo_auditoria,id_auditoria,fecha,cliente,grupo,estilo,color,po,lote,muestra,obs,resultado,defectos,auditor,inspector,linea,destino,cajas,op,e_cliente,n_auditoria,reproceso,captura,reprocesada_en,reprocesada_por,n_rechazos';
 var POR=[['fecha','Fecha'],['tipo','Tipo'],['cliente','Cliente'],['auditor','Auditora'],['resultado','Resultado'],['op','OP'],['estilo','Estilo'],['grupo','Grupo'],['color','Color']];
 var F={}, R=[], TOTAL=0, COMPLETO=false, SEL=-1, POR_ACT='fecha', LST={clientes:null,personal:null}, PDF_ROW=null;
 function $(i){return document.getElementById(i);}
@@ -1089,7 +1094,11 @@ window.rbCargar=cargar;
 function pill(r){r=U(r);return r?'<span class="rbPill '+(r==='APROBADO'?'ok':(r==='APROBADO REPROCESADO'?'rep':'no'))+'">'+(r==='APROBADO'?'Aprobado':(r==='APROBADO REPROCESADO'?'Aprobado reprocesado':'Rechazado'))+'</span>':'';}
 /* 11/12/2026: un rechazo reprocesado se ve «Aprobado reprocesado» (la vista lo entrega así); en los dashboards va aparte del aprobado */
 function esAR(x){return U(x.resultado)==='APROBADO REPROCESADO'||(U(x.resultado)==='RECHAZADO'&&!!T(x.reprocesada_en));}
-function pillR(x){return esAR(x)?'<span class="rbPill rep" title="Reprocesado el '+esc(x.reprocesada_en)+(T(x.reprocesada_por)?(' por '+esc(x.reprocesada_por)):'')+'">Aprobado reprocesado</span>':pill(x.resultado);}
+/* Rx07 (11/12/2026): veces rechazado (R/R/A…) */
+function nRech(x){return Math.max(1,N(x.n_rechazos||x.rechazos)||1);}
+function cadena(x){var r=U(x.resultado);if(!/^RECH|REPROCES/.test(r))return r?'A':'';var c=[];for(var k=0;k<nRech(x);k++)c.push('R');return c.join('/')+(T(x.reprocesada_en)||r==='APROBADO REPROCESADO'?'/A':'');}
+function pillR(x){if(esAR(x))return '<span class="rbPill rep" title="Reprocesado el '+esc(x.reprocesada_en)+(T(x.reprocesada_por)?(' por '+esc(x.reprocesada_por)):'')+'">Aprobado reprocesado'+(nRech(x)>1?' · '+cadena(x):'')+'</span>';
+  if(U(x.resultado)==='RECHAZADO'&&nRech(x)>1)return '<span class="rbPill no">Rechazado · '+cadena(x)+'</span>';return pill(x.resultado);}
 var TIPOS_REP={LINEAS:1,SERVINSP:1,EMPAQUE:1,CLIENTE:1};
 function puedeRep(r){return !!(r&&TIPOS_REP[U(r.tipo_auditoria)]&&(U(r.tipo_auditoria)==='LINEAS'||U(r.tipo_auditoria)==='SERVINSP'||U(r.resultado)==='RECHAZADO'||U(r.resultado)==='APROBADO REPROCESADO'));}
 function quien(r){return T(r.auditor)||(U(r.tipo_auditoria)==='CLIENTE'?'Cliente':'—');}
@@ -1171,7 +1180,7 @@ var FO291=[['HILOS SUELTOS',/^HILOS? SUELTOS?/],['MANCHAS',/^MANCHA/],['ADHESIVO
   ['COSTURA REVENTADA',/^COSTURA REVENTADA/],['CONTAMINADO',/^CONTAMINAD/],['TONO PRENDA',/^(DIFERENCIA DE TONO TONO DE PRENDA|TONO (DE )?PRENDA)/],
   ['MARCA REPROCESO',/^MARCA DE REPROCESO/]];
 function colFo291(nombre){var n=U(nombre).normalize('NFD').replace(/[\u0300-\u036f]/g,'');for(var i=0;i<FO291.length;i++)if(FO291[i][1].test(n))return i;return FO291.length;}
-function ar(x){var r=U(x.resultado);if(/^RECH/.test(r))return T(x.reprocesada_en)?'R/A':'R';return r?'A':'';}
+function ar(x){return cadena(x);}
 function defsDeTexto(t){var l=[];T(t).split('-').forEach(function(p){var m=T(p).match(/^(.*\D)\s+(\d+(?:\.\d+)?)$/);if(m)l.push({nombre:U(m[1]),cantidad:N(m[2])});});return l;}
 function leerDefs(ids){
   if(!ids.length)return Promise.resolve({});
@@ -1181,7 +1190,7 @@ function leerDefs(ids){
     fetch(SB+'/rest/v1/publico_auditorias?select=id_auditoria,defectos&id_auditoria=in.('+encodeURIComponent(lista)+')',{headers:{apikey:KEY},cache:'no-store'}).then(function(r){return r.ok?r.json():[];},function(){return [];})
   ]).then(function(x){
     var m={};
-    x[0].forEach(function(d){if(U(d.nota)==='DERIVADO'||U(d.seccion)==='DERIVADOS')return;var c=N(d.cantidad);if(c<=0)return;(m[d.id_auditoria]=m[d.id_auditoria]||[]).push({nombre:U(T(d.categoria)+(T(d.subtipo)?(' '+T(d.subtipo)):'')),cantidad:c});});
+    x[0].forEach(function(d){if(U(d.nota)==='DERIVADO')return;  /* 11/12/2026: la sección DERIVADOS (Contaminado, Manchas otras…) es un defecto normal en planta */var c=N(d.cantidad);if(c<=0)return;(m[d.id_auditoria]=m[d.id_auditoria]||[]).push({nombre:U(T(d.categoria)+(T(d.subtipo)?(' '+T(d.subtipo)):'')),cantidad:c});});
     x[1].forEach(function(a){if(!m[a.id_auditoria])m[a.id_auditoria]=defsDeTexto(a.defectos);});
     return m;
   });
@@ -1189,10 +1198,13 @@ function leerDefs(ids){
 function hojaFo291(r,filas,defs){
   /* 11/12/2026 (Christian): las 12 columnas del papel van fijas; cada otro defecto que aparezca en el bloque
      lleva su propia columna (no se juntan en «Otros»). Si no hay ninguno, queda la columna OTROS vacía, como en el papel. */
-  var t=U(r.tipo_auditoria), f0=filas[0]||{}, extra=[];
-  filas.forEach(function(x){(defs[x.id]||[]).forEach(function(d){if(colFo291(d.nombre)===FO291.length&&extra.indexOf(d.nombre)<0)extra.push(d.nombre);});});
-  var cols=FO291.map(function(c){return c[0];}).concat(extra.length?extra:['OTROS']);
-  function col(n){var k=colFo291(n);return k<FO291.length?k:FO291.length+Math.max(0,extra.indexOf(n));}
+  /* 11/12/2026 (Christian): solo salen las columnas de los defectos marcados en el bloque (en el orden del papel; los demás después) */
+  var t=U(r.tipo_auditoria), f0=filas[0]||{}, extra=[], usa={};
+  filas.forEach(function(x){(defs[x.id]||[]).forEach(function(d){var k=colFo291(d.nombre);if(k<FO291.length)usa[k]=1;else if(extra.indexOf(d.nombre)<0)extra.push(d.nombre);});});
+  var fijas=FO291.map(function(c,k){return k;}).filter(function(k){return usa[k];});
+  var cols=fijas.map(function(k){return FO291[k][0];}).concat(extra);
+  if(!cols.length)cols=['SIN DEFECTOS'];
+  function col(n){var k=colFo291(n);return k<FO291.length?fijas.indexOf(k):fijas.length+Math.max(0,extra.indexOf(n));}
   var lin=filas.map(function(x){return T(x.linea);}).filter(function(v,i,a){return v&&a.indexOf(v)===i;}).join(' + ');
   var h='<div class="fp"><img src="'+LOGO+'" alt="LIVES"><h1>Auditoría final - Salida de inspección (AC-007-25)</h1><span class="fo">FO 291</span></div>';
   h+='<div class="cab"><div><span>Auditor:</span><b>'+esc(T(f0.auditor)||T(r.auditor)||'—')+'</b></div><div><span>Inspector de servicio:</span><b>'+esc(T(f0.inspector)||T(r.inspector)||'—')+'</b></div>'+
@@ -1206,10 +1218,10 @@ function hojaFo291(r,filas,defs){
     if(!tot&&N(x.defectuosas))tot=N(x.defectuosas);
     var a=ar(x);
     h+='<tr'+(x.id===r.id_auditoria&&filas.length>1?' class="sel"':'')+'><td class="t">'+esc(x.grupo||'')+'</td><td class="t">'+esc(x.color||'')+'</td><td class="t">'+esc(x.estilo||'')+'</td><td>'+fmt(x.lote)+'</td><td>'+fmt(x.muestra)+'</td>'+
-       c.map(function(v){return '<td>'+(v?fmt(v):'')+'</td>';}).join('')+'<td><b>'+(tot?fmt(tot):'')+'</b></td><td class="ar '+(a==='A'?'ok':(a==='R'?'no':'rep'))+'">'+esc(a)+'</td></tr>';
+       c.map(function(v){return '<td>'+(v?fmt(v):'')+'</td>';}).join('')+'<td><b>'+(tot?fmt(tot):'')+'</b></td><td class="ar '+(a==='A'?'ok':(/A$/.test(a)?'rep':'no'))+'">'+esc(a)+'</td></tr>';
   });
   h+='</tbody></table>';
-  h+='<div class="otros">A: aprobado · R: rechazado'+(filas.some(function(x){return T(x.reprocesada_en);})?' · R/A: rechazado y aprobado al reprocesar':'')+'</div>';
+  h+='<div class="otros">A: aprobado · R: rechazado'+(filas.some(function(x){return T(x.reprocesada_en)||nRech(x)>1;})?' · R/A: rechazado y aprobado al reprocesar (una R por cada rechazo)':'')+'</div>';
   h+='<div class="pie">OP '+esc(filas.map(function(x){return T(x.op);}).filter(function(v,i,a){return v&&a.indexOf(v)===i;}).join(' + ')||'—')+' · Generado el '+new Date().toLocaleString('es-PE')+' desde Auditorías de Planta · LIVES</div>';
   return h;
 }
@@ -1294,25 +1306,45 @@ function abrirRep(r){
   $('rbRepSi').style.display='none';$('rbRepQuitar').style.display='none';$('rbRepV').classList.add('on');
   rpc('registro_reprocesar_directo',{p_id:r.id_auditoria,p_accion:'ver',p_usuario:''}).then(pintarRep,function(e){$('rbRepL').innerHTML='';$('rbRepErr').textContent=e.message;});
 }
+/* Rx07 (11/12/2026, Christian): en el bloque se elige por OP y color: «Aprobado reprocesado» (R/A) o «Rechazado otra vez» (suma una R).
+   Se guarda y se puede volver las veces que haga falta, o dejarlo en rechazo. */
+var REP_F=[], REP_E={};
 function pintarRep(x){
   if(!x||!x.ok){$('rbRepL').innerHTML='';$('rbRepErr').textContent=(x&&x.error)||'No se pudo leer.';return;}
-  var f=x.filas||[],pend=f.filter(function(y){return U(y.resultado)==='RECHAZADO'&&!T(y.reprocesada_en);}).length,
-      hechas=f.filter(function(y){return T(y.reprocesada_en);}).length,e=x.tipo==='EMPAQUE';
+  REP_F=x.filas||[];REP_E={};
+  var e=x.tipo==='EMPAQUE';
   $('rbRepTxt').textContent=x.bloque
-    ?('Este bloque tiene '+f.length+' auditoría(s) de la misma auditora e inspectora. Los rechazos quedan como «Aprobado reprocesado»; en los dashboards van aparte del aprobado y cuentan como rechazo a la primera.')
-    :('Los rechazos se marcan como reprocesados'+(x.tipo==='CLIENTE'?', con todos sus colores':'')+'; quedan como «Aprobado reprocesado», aparte del aprobado, y cuentan como rechazo a la primera.');
-  $('rbRepL').innerHTML='<table><thead><tr><th>Fecha</th><th>'+(x.bloque?'Línea · Inspectora':'Color · PO')+'</th><th class="n">'+(e?'Cajas':'Lote')+'</th><th class="n">'+(e?'Prendas':'Muestra')+'</th><th class="n">Def.</th><th>Resultado</th></tr></thead><tbody>'+
-    f.map(function(y){return '<tr><td>'+esc(y.fecha)+'</td><td>'+esc(x.bloque?[T(y.linea),T(y.inspector)].filter(Boolean).join(' · '):[T(y.color),T(y.po)].filter(Boolean).join(' · '))+'</td><td class="n">'+fmt(y.lote)+'</td><td class="n">'+fmt(y.muestra)+'</td><td class="n">'+fmt(y.defectuosas)+'</td><td>'+pillR(y)+'</td></tr>';}).join('')+'</tbody></table>';
-  var b=$('rbRepSi');b.style.display=pend?'':'none';b.textContent='Marcar como reprocesados ('+pend+')';
-  $('rbRepQuitar').style.display=hechas?'':'none';
-  if(!pend&&!hechas)$('rbRepErr').textContent='No hay rechazos por reprocesar aquí.';
+    ?('Bloque de '+REP_F.length+' lote(s) de la misma auditora e inspectora. En cada lote rechazado elige qué pasó al reprocesar y pulsa Guardar.')
+    :('Elige qué pasó al reprocesar'+(x.tipo==='CLIENTE'?' (con todos sus colores)':'')+' y pulsa Guardar.');
+  $('rbRepL').dataset.e=e?'1':'';pintarRepL();
+  $('rbRepQuitar').style.display=REP_F.some(function(y){return T(y.reprocesada_en);})?'':'none';
 }
+function pintarRepL(){
+  var e=$('rbRepL').dataset.e==='1',pend=0;$('rbRepErr').textContent='';
+  $('rbRepL').innerHTML='<table><thead><tr><th>Fecha</th><th>OP · Color</th><th class="n">'+(e?'Cajas':'Lote')+'</th><th class="n">'+(e?'Prendas':'Muestra')+'</th><th class="n">Def.</th><th>Resultado</th></tr></thead><tbody>'+
+    REP_F.map(function(y){var p=U(y.resultado)==='RECHAZADO'&&!T(y.reprocesada_en),k=REP_E[y.id]||'';if(p)pend++;
+      return '<tr><td>'+esc(y.fecha)+'</td><td>OP '+esc(T(y.op)||'—')+' · '+esc(T(y.color))+'</td><td class="n">'+fmt(y.lote)+'</td><td class="n">'+fmt(y.muestra)+'</td><td class="n">'+fmt(y.defectuosas)+'</td><td>'+pillR(y)+
+        (p?'<div class="rbRxB"><button type="button" data-rxa="marcar" data-rxi="'+esc(y.id)+'"'+(k==='marcar'?' class="on"':'')+'>Aprobado reprocesado</button><button type="button" data-rxa="rechazar" data-rxi="'+esc(y.id)+'"'+(k==='rechazar'?' class="on"':'')+'>Rechazado otra vez</button></div>':'')+'</td></tr>';}).join('')+'</tbody></table>';
+  var n=Object.keys(REP_E).filter(function(k){return REP_E[k];}).length,b=$('rbRepSi');
+  b.style.display=pend?'':'none';b.textContent=n?('Guardar ('+n+')'):'Guardar';
+  if(!pend&&!REP_F.some(function(y){return T(y.reprocesada_en);}))$('rbRepErr').textContent='No hay rechazos por reprocesar aquí.';
+}
+$('rbRepL').addEventListener('click',function(ev){var b=ev.target.closest('[data-rxa]');if(!b)return;var k=b.dataset.rxi;REP_E[k]=REP_E[k]===b.dataset.rxa?'':b.dataset.rxa;pintarRepL();});
 function reprocesar(acc){
-  var b=acc==='quitar'?$('rbRepQuitar'):$('rbRepSi'),t0=b.textContent;b.disabled=true;b.textContent=acc==='quitar'?'Quitando…':'Guardando…';$('rbRepErr').textContent='';
-  rpc('registro_reprocesar_directo',{p_id:REP.id_auditoria,p_accion:acc,p_usuario:yo()}).then(function(x){
+  var b=acc==='quitar'?$('rbRepQuitar'):$('rbRepSi'),t0=b.textContent;
+  var m=[],r=[];for(var k in REP_E){if(REP_E[k]==='marcar')m.push(k);else if(REP_E[k]==='rechazar')r.push(k);}
+  if(acc!=='quitar'&&!m.length&&!r.length){$('rbRepErr').textContent='Elige en cada lote «Aprobado reprocesado» o «Rechazado otra vez».';return;}
+  b.disabled=true;b.textContent=acc==='quitar'?'Quitando…':'Guardando…';$('rbRepErr').textContent='';
+  var id=REP.id_auditoria,p;
+  if(acc==='quitar')p=rpc('registro_reprocesar_directo',{p_id:id,p_accion:'quitar',p_usuario:yo()});
+  else{p=Promise.resolve({ok:true});
+    if(m.length)p=p.then(function(x){if(!x||!x.ok)throw new Error((x&&x.error)||'No se pudo guardar.');return rpc('registro_reprocesar_directo',{p_id:id,p_accion:'marcar',p_usuario:yo(),p_ids:m});});
+    if(r.length)p=p.then(function(x){if(!x||!x.ok)throw new Error((x&&x.error)||'No se pudo guardar.');return rpc('registro_reprocesar_directo',{p_id:id,p_accion:'rechazar',p_usuario:yo(),p_ids:r});});}
+  p.then(function(x){
     if(!x||!x.ok)throw new Error((x&&x.error)||'No se pudo guardar.');
-    $('rbRepV').classList.remove('on');aviso(acc==='quitar'?'Marca quitada.':(x.cambiadas+' rechazo(s) marcados como reprocesados.'));refrescar();
-  }).catch(function(e){$('rbRepErr').textContent=e.message;}).then(function(){b.disabled=false;b.textContent=t0;});
+    aviso(acc==='quitar'?'Marca quitada.':((m.length?m.length+' aprobado(s) reprocesado(s)':'')+(m.length&&r.length?' · ':'')+(r.length?r.length+' rechazado(s) otra vez':'')+'.'));
+    refrescar();pintarRep(x);
+  }).catch(function(e){$('rbRepErr').textContent=e.message;}).then(function(){b.disabled=false;if(acc==='quitar')b.textContent=t0;else pintarRepL();});
 }
 
 /* ---------- Bandeja «Por reprocesar» (Rx02, 10/12/2026) ----------
@@ -1419,7 +1451,7 @@ function verDetalle(r){
   (esVivo(r)?rpc('registro_leer',{p:{id:r.id_auditoria}}).catch(function(){return null;}):Promise.resolve(null)).then(function(L){
     if(DET_ROW!==r)return;
     L=(L&&L.ok)?L:null;var g=(L&&L.registro)||{},defs=[],tot=0,h='';
-    if(L&&L.defectos)L.defectos.forEach(function(x){var c=N(x.CANTIDAD);if(c<=0||U(x.NOTA)==='DERIVADO'||U(x.SECCION)==='DERIVADOS')return;tot+=c;defs.push({sec:T(x.SECCION),n:U(T(x.CATEGORIA)+(T(x.SUBTIPO)?(' '+T(x.SUBTIPO)):'')),c:c,nota:T(x.NOTA)});});
+    if(L&&L.defectos)L.defectos.forEach(function(x){var c=N(x.CANTIDAD);if(c<=0||U(x.NOTA)==='DERIVADO')return;tot+=c;defs.push({sec:T(x.SECCION),n:U(T(x.CATEGORIA)+(T(x.SUBTIPO)?(' '+T(x.SUBTIPO)):'')),c:c,nota:T(x.NOTA)});});
     else defsDeTexto(r.defectos).forEach(function(d){tot+=d.cantidad;defs.push({sec:'',n:d.nombre,c:d.cantidad,nota:''});});
     h+='<h4>Defectos</h4>'+(defs.length?('<table><thead><tr><th>Defecto</th><th class="n">Prendas</th></tr></thead><tbody>'+
       defs.map(function(d){return '<tr><td>'+esc(d.n)+(d.sec?'<span class="sec">'+esc(d.sec)+'</span>':'')+(d.nota?'<span class="sec">'+esc(d.nota)+'</span>':'')+'</td><td class="n">'+fmt(d.c)+'</td></tr>';}).join('')+
