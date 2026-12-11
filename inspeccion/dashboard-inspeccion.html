@@ -1029,7 +1029,7 @@ html.lsPoOn body>*:not(#lsPo){visibility:hidden!important}
         <div class="kpi hero alert">
           <span class="banda"></span>
           <div class="cuerpo">
-            <div class="l">% de rechazo</div>
+            <div class="l">% de rechazo a la primera</div>
             <div class="row"><span class="v" id="kRe">—</span><span class="d flat" id="kReD" style="display:none">—</span></div>
             <div class="s" id="kReS">—</div>
             <div class="spark"><canvas id="spkRe"></canvas></div>
@@ -1038,9 +1038,25 @@ html.lsPoOn body>*:not(#lsPo){visibility:hidden!important}
         <div class="kpi">
           <span class="banda"></span>
           <div class="cuerpo">
-            <div class="l">% de aprobación</div>
+            <div class="l">% aprobado</div>
             <div class="row"><span class="v" id="kAp">—</span></div>
             <div class="s" id="kApS">—</div>
+          </div>
+        </div>
+        <div class="kpi">
+          <span class="banda" style="background:#E07B00"></span>
+          <div class="cuerpo">
+            <div class="l">% aprobado reprocesado</div>
+            <div class="row"><span class="v" id="kAr" style="color:#B45309">—</span></div>
+            <div class="s" id="kArS">—</div>
+          </div>
+        </div>
+        <div class="kpi">
+          <span class="banda" style="background:#B4434A"></span>
+          <div class="cuerpo">
+            <div class="l">% rechazado</div>
+            <div class="row"><span class="v" id="kRr" style="color:#B4434A">—</span></div>
+            <div class="s" id="kRrS">—</div>
           </div>
         </div>
         <div class="kpi neutro">
@@ -1079,7 +1095,7 @@ html.lsPoOn body>*:not(#lsPo){visibility:hidden!important}
           <div class="panel col4 donutwrap">
             <span class="tira riesgo"></span>
             <div class="pt" style="align-self:flex-start">Reparto del período</div>
-            <div class="ph" style="align-self:flex-start">Auditorías aprobadas y rechazadas. El número del centro es el % de rechazo.</div>
+            <div class="ph" style="align-self:flex-start">Aprobadas, aprobadas reprocesadas y rechazadas. El número del centro es el % de rechazo a la primera.</div>
             <div class="dc"><canvas id="dDonut"></canvas></div>
             <div class="dl" id="donutLbl">—</div>
           </div>
@@ -1174,7 +1190,7 @@ html.lsPoOn body>*:not(#lsPo){visibility:hidden!important}
        <p><b>Muestra insuficiente.</b> Con pocas auditorías, un solo rechazo mueve el porcentaje muchísimo. Por eso se exige un mínimo para comparar: 3 auditorías en vista Semana y 8 en Mes y Año. Quien no llega sale marcado como "muestra baja" y no se ordena junto a los demás. En el acumulado del año el mínimo es siempre 8.</p>
        <p><b>Defectos.</b> Vienen de un campo de texto libre; se separan por guiones y el número al final de cada fragmento es la cantidad. Un defecto mal escrito aparece como uno distinto, así que el conteo es orientativo y no reemplaza un catálogo oficial.</p>
        <p><b>Cuando falta el dato.</b> Ningún panel se rellena con ceros: si el período no tiene auditorías el tablero lo dice y no muestra nada más; si no hay defectos registrados, o no hay al menos dos períodos para dibujar una tendencia, ese panel desaparece y el de al lado ocupa el ancho completo.</p>
-       <p><b>Exclusiones.</b> Se descartan las filas sin semana válida, sin fecha con año reconocible, y las que no dicen APROBADO o RECHAZADO.</p>
+       <p><b>Exclusiones.</b> Se descartan las filas sin semana válida, sin fecha con año reconocible, y las que no dicen APROBADO, APROBADO REPROCESADO o RECHAZADO. Un rechazo reprocesado cuenta como rechazo a la primera.</p>
      </details>
 
      <div class="foot" id="foot"></div>
@@ -3395,7 +3411,9 @@ function extractRows(wb){
 }
 function yearOf(f){if(f instanceof Date)return f.getFullYear();if(typeof f==="string"){const m=f.match(/(20\d{2})/);if(m)return +m[1];}return null;}
 function monthOf(f){if(f instanceof Date)return f.getMonth();if(typeof f==="string"){const m=f.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return +m[2]-1;const d=new Date(f);if(!isNaN(d))return d.getMonth();}return null;}
-function isRech(r){return r["RESULTADO"]==="RECHAZADO";}
+/* 11/12/2026: un rechazo reprocesado se ve como APROBADO REPROCESADO; sigue contando como rechazo a la primera */
+function esRechP(r){const x=r["RESULTADO"];return x==="RECHAZADO"||x==="APROBADO REPROCESADO";}
+function isRech(r){return esRechP(r);}
 function num(v){const n=Number(v);return isFinite(n)?n:0;}
 function defCount(v,acc){if(v==null)return;String(v).split("-").forEach(p=>{p=p.trim();if(!p)return;const m=p.match(/^(.*?)(\d+)\s*$/);if(m){const n=m[1].trim();if(n)acc[n]=(acc[n]||0)+parseInt(m[2],10);}else if(!/^\d+$/.test(p))acc[p]=(acc[p]||0)+1;});}
 function pct(r,n){return n?+(r/n*100).toFixed(1):0;}
@@ -3456,7 +3474,7 @@ function renderEngNote(){
 
 function buildState(raw,fname,frozen){
   if(!frozen)raw=engMergeBase(raw);
-  let rows=raw.filter(r=>{const res=r["RESULTADO"],s=r["SEMANA"];return (res==="APROBADO"||res==="RECHAZADO")&&s!=null&&isFinite(Number(s));});
+  let rows=raw.filter(r=>{const res=r["RESULTADO"],s=r["SEMANA"];return (res==="APROBADO"||res==="RECHAZADO"||res==="APROBADO REPROCESADO")&&s!=null&&isFinite(Number(s));});
   rows=rows.map(r=>{r.__y=yearOf(r["FECHA"]); if(CFG.lineMode){r.__LRAW__=normLinea(r["LINEA"]);} return r;}).filter(r=>r.__y);
   const years=[...new Set(rows.map(r=>r.__y))].sort((a,b)=>a-b);
   STATE={allRows:rows,years,maxYear:Math.max(...years),fname};
@@ -3686,7 +3704,7 @@ function atacarCol(titulo, sub, res, cfg){
 function renderAtacar(wrows, plabel){
   var host=document.getElementById("atacar"); if(!host) return;
   if(!wrows.length){ host.innerHTML=""; return; }
-  var esRech=function(r){ return r["RESULTADO"]==="RECHAZADO"; };
+  var esRech=function(r){ return esRechP(r); };
   var eP=entCfg(CFG.primaryEntity), colP=entColOf(CFG.primaryEntity);
   var labP=eP.label;
 
@@ -3811,7 +3829,7 @@ function renderPeriod(mode,value){
   document.getElementById("kAp").textContent=apPct+"%";
   document.getElementById("kApS").textContent=ap+" aprobadas";
   document.getElementById("kRe").textContent=rePct+"%";
-  document.getElementById("kReS").textContent=re+" rechazadas";
+  document.getElementById("kReS").textContent=re+" rechazadas en la 1.ª auditoría";const arN=cnt(wrows,"APROBADO REPROCESADO"),rrN=cnt(wrows,"RECHAZADO");document.getElementById("kAr").textContent=pct(arN,n)+"%";document.getElementById("kArS").textContent=arN+" aprobadas tras reproceso";document.getElementById("kRr").textContent=pct(rrN,n)+"%";document.getElementById("kRrS").textContent=rrN+" sin reprocesar";
 
   const cur=isYear?{n,r:re}:(isMonth?S.mo[value]:S.wk[value]);
   const prevKeys=isYear?[]:(isMonth?S.months:S.weeks).filter(x=>x<value);
@@ -3845,8 +3863,8 @@ function renderPeriod(mode,value){
     return;
   }
 
-  reg(new Chart(document.getElementById("dDonut"),{type:"doughnut",data:{labels:["Aprobado","Rechazado"],datasets:[{data:[ap,re],backgroundColor:[SAGE,ROSE],borderWidth:0}]},options:{cutout:"68%",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},centerPct:{text:n?rePct+"%":"—"},tooltip:{callbacks:{label:c=>c.label+": "+c.raw}}}},plugins:[centerPct]}));
-  document.getElementById("donutLbl").textContent=`${ap} aprobada${ap===1?"":"s"} · ${re} rechazada${re===1?"":"s"} · ${plabel}`;
+  reg(new Chart(document.getElementById("dDonut"),{type:"doughnut",data:{labels:["Aprobado","Aprobado reprocesado","Rechazado"],datasets:[{data:[ap,cnt(wrows,"APROBADO REPROCESADO"),cnt(wrows,"RECHAZADO")],backgroundColor:[SAGE,"#E07B00",ROSE],borderWidth:0}]},options:{cutout:"68%",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},centerPct:{text:n?rePct+"%":"—"},tooltip:{callbacks:{label:c=>c.label+": "+c.raw}}}},plugins:[centerPct]}));
+  document.getElementById("donutLbl").textContent=`${ap} aprobada${ap===1?"":"s"} · ${arN} aprobada${arN===1?"":"s"} reprocesada${arN===1?"":"s"} · ${rrN} rechazada${rrN===1?"":"s"} · ${plabel}`;
 
   // mejor / peor entidad primaria del período (por %rechazo: peor primero)
   const sm={};wrows.forEach(r=>{const k=val(r,pcol);if(k==null||k==="")return;(sm[k]=sm[k]||{n:0,ap:0});sm[k].n++;if(r["RESULTADO"]==="APROBADO")sm[k].ap++;});
@@ -3967,7 +3985,7 @@ function renderEntTrend(mode){
     acc[k].tot++;
     if(!acc[k].por[e])acc[k].por[e]={n:0,re:0};
     acc[k].por[e].n++;
-    if(r["RESULTADO"]==="RECHAZADO")acc[k].por[e].re++;
+    if(esRechP(r))acc[k].por[e].re++;
   });
   // Solo quienes tienen volumen en el año: una línea que salta de 0 a 100 por una
   // sola auditoría ensucia el gráfico y no dice nada.
@@ -4032,7 +4050,7 @@ function renderInsight(wrows,n,re,plabel){
   el.style.display="";
   if(!re){el.innerHTML=`<b>Ninguna auditoría rechazada</b> en ${plabel}: las ${nf(n)} auditorías del período salieron aprobadas.`;return;}
   const col=entColOf(CFG.primaryEntity),lab=entCfg(CFG.primaryEntity).label.toLowerCase();
-  const m={};wrows.forEach(r=>{if(r["RESULTADO"]!=="RECHAZADO")return;const k=val(r,col);if(k==null||k==="")return;m[k]=(m[k]||0)+1;});
+  const m={};wrows.forEach(r=>{if(!esRechP(r))return;const k=val(r,col);if(k==null||k==="")return;m[k]=(m[k]||0)+1;});
   const lst=Object.keys(m).map(k=>({k,v:m[k]})).sort((a,b)=>b.v-a.v);
   let txt="";
   if(lst.length){
@@ -4041,7 +4059,7 @@ function renderInsight(wrows,n,re,plabel){
     const pl=s=>/[aeiou]$/i.test(s)?s+"s":s+"es";
     txt=`De los <b>${re} rechazo${re===1?"":"s"}</b> de ${plabel}, <b>${Math.round(acum/re*100)}%</b> ${cuantos===1?"está en 1 "+lab:"están en "+cuantos+" "+pl(lab)}: ${lst.slice(0,cuantos).map(x=>x.k+" ("+x.v+")").join(", ")}.`;
   }
-  const dacc={};wrows.forEach(r=>{if(r["RESULTADO"]==="RECHAZADO")defCount(r["DEFECTOS"],dacc);});
+  const dacc={};wrows.forEach(r=>{if(esRechP(r))defCount(r["DEFECTOS"],dacc);});
   const dl=Object.keys(dacc).map(k=>({k,v:dacc[k]})).sort((a,b)=>b.v-a.v);
   if(dl.length){
     const tot=dl.reduce((a,b)=>a+b.v,0);

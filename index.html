@@ -657,7 +657,7 @@ html.audOsc #audTabs button.active{color:#34D399;border-bottom-color:#34D399}htm
   </div>
   <button type="button" class="rbFab lsSubBtn" id="rbFab">+ Registrar</button>
 </div>
-<div id="audTop" class="ventana"><button type="button" id="audVolver">← Auditorías</button><nav id="audTabs" role="tablist" aria-label="Resultados de auditorías"><button type="button" role="tab" data-t="lineas" id="aud_lineas">Líneas de Costura</button><button type="button" role="tab" data-t="empaque" id="aud_empaque">Empaque</button><button type="button" role="tab" data-t="inspeccion" id="aud_inspeccion">Servicio de Inspección</button><button type="button" role="tab" data-t="cliente" id="aud_cliente">Cliente</button></nav><button type="button" class="lsSubBtn" id="audReg">+ Registrar</button></div>
+<div id="audTop" class="ventana"><button type="button" id="audVolver">← Auditorías</button><nav id="audTabs" role="tablist" aria-label="Resultados de auditorías"><button type="button" role="tab" data-t="lineas" id="aud_lineas">Líneas de Costura</button><button type="button" role="tab" data-t="empaque" id="aud_empaque">Empaque</button><button type="button" role="tab" data-t="inspeccion" id="aud_inspeccion">Servicio de Inspección</button><button type="button" role="tab" data-t="cliente" id="aud_cliente">Cliente</button></nav></div>
 <div id="audMarcos"></div>
 <div id="audNo">No tienes permiso para ver esta pantalla.</div>
 <!-- ===== lives-subir v1 · 2026-12-03 · la pantalla de subir se abre en una ventana dentro de la consulta. La pantalla llama
@@ -977,7 +977,7 @@ function pintarPor(){
   function sel(lista,vacio){return '<select id="rbV"><option value="">'+esc(vacio)+'</option>'+lista.map(function(x){var o=Array.isArray(x)?x:[x,x];return '<option value="'+esc(o[0])+'"'+(v===o[0]?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select>';}
   if(k==='fecha')h='<label>Desde<input type="date" id="rbDesde" value="'+esc(v&&v.desde||'')+'"></label><label>Hasta<input type="date" id="rbHasta" value="'+esc(v&&v.hasta||'')+'"></label>';
   else if(k==='tipo')h='<label>Tipo'+sel(Object.keys(TIPOS).map(function(t){return [t,TIPOS[t]];}),'Todos')+'</label>';
-  else if(k==='resultado')h='<label>Resultado'+sel([['APROBADO','Aprobado'],['RECHAZADO','Rechazado']],'Todos')+'</label>';
+  else if(k==='resultado')h='<label>Resultado'+sel([['APROBADO','Aprobado'],['APROBADO REPROCESADO','Aprobado reprocesado'],['RECHAZADO','Rechazado']],'Todos')+'</label>';
   else if(k==='cliente')h='<label>Cliente'+sel(LST.clientes||[],'Todos')+'</label>';
   else if(k==='auditor')h='<label>Auditora'+sel(LST.personal||[],'Todas')+'</label>';
   else{var ph={op:'Número de OP',estilo:'Buscar estilo…',grupo:'Ej. THY-1113',color:'Color'}[k];
@@ -1001,7 +1001,7 @@ function url(){
   q+=F.tipo?('&tipo_auditoria=eq.'+F.tipo):'&tipo_auditoria=in.(LINEAS,SERVINSP,EMPAQUE,CLIENTE)';
   if(F.fecha){if(F.fecha.desde)q+='&fecha=gte.'+F.fecha.desde;if(F.fecha.hasta)q+='&fecha=lte.'+F.fecha.hasta;}
   if(F.cliente)q+='&cliente=eq.'+encodeURIComponent(F.cliente);
-  if(F.resultado)q+='&resultado=eq.'+F.resultado;
+  if(F.resultado)q+='&resultado=eq.'+encodeURIComponent(F.resultado);
   if(F.auditor)q+='&auditor=ilike.'+encodeURIComponent('*'+limpio(F.auditor)+'*');
   ['op','grupo','color'].forEach(function(k){if(F[k])q+='&'+k+'=ilike.'+encodeURIComponent('*'+F[k]+'*');});
   if(F.estilo)q+='&or='+encodeURIComponent('(estilo.ilike.*'+F.estilo+'*,e_cliente.ilike.*'+F.estilo+'*)');
@@ -1029,11 +1029,12 @@ function cargar(){
 window.rbCargar=cargar;
 
 /* ---------- tabla y tarjetas ---------- */
-function pill(r){r=U(r);return r?'<span class="rbPill '+(r==='APROBADO'?'ok':'no')+'">'+(r==='APROBADO'?'Aprobado':'Rechazado')+'</span>':'';}
-/* Rx01 (10/12/2026): un rechazo reprocesado conserva su resultado y se ve «Rechazado → Reprocesado» */
-function pillR(x){return (U(x.resultado)==='RECHAZADO'&&T(x.reprocesada_en))?'<span class="rbPill rep" title="Reprocesado el '+esc(x.reprocesada_en)+(T(x.reprocesada_por)?(' por '+esc(x.reprocesada_por)):'')+'">Rechazado → Reprocesado</span>':pill(x.resultado);}
+function pill(r){r=U(r);return r?'<span class="rbPill '+(r==='APROBADO'?'ok':(r==='APROBADO REPROCESADO'?'rep':'no'))+'">'+(r==='APROBADO'?'Aprobado':(r==='APROBADO REPROCESADO'?'Aprobado reprocesado':'Rechazado'))+'</span>':'';}
+/* 11/12/2026: un rechazo reprocesado se ve «Aprobado reprocesado» (la vista lo entrega así); en los dashboards va aparte del aprobado */
+function esAR(x){return U(x.resultado)==='APROBADO REPROCESADO'||(U(x.resultado)==='RECHAZADO'&&!!T(x.reprocesada_en));}
+function pillR(x){return esAR(x)?'<span class="rbPill rep" title="Reprocesado el '+esc(x.reprocesada_en)+(T(x.reprocesada_por)?(' por '+esc(x.reprocesada_por)):'')+'">Aprobado reprocesado</span>':pill(x.resultado);}
 var TIPOS_REP={LINEAS:1,SERVINSP:1,EMPAQUE:1,CLIENTE:1};
-function puedeRep(r){return !!(r&&TIPOS_REP[U(r.tipo_auditoria)]&&(U(r.tipo_auditoria)==='LINEAS'||U(r.tipo_auditoria)==='SERVINSP'||U(r.resultado)==='RECHAZADO'));}
+function puedeRep(r){return !!(r&&TIPOS_REP[U(r.tipo_auditoria)]&&(U(r.tipo_auditoria)==='LINEAS'||U(r.tipo_auditoria)==='SERVINSP'||U(r.resultado)==='RECHAZADO'||U(r.resultado)==='APROBADO REPROCESADO'));}
 function quien(r){return T(r.auditor)||(U(r.tipo_auditoria)==='CLIENTE'?'Cliente':'—');}
 function lineaInsp(r){return [T(r.linea),T(r.inspector)].filter(Boolean).join(' · ');}
 function pintar(){
@@ -1090,14 +1091,15 @@ function hoja(r,L){
   d.push([e?'Cajas revisadas':'Lote',fmt(r.lote)],[e?'Prendas revisadas':'Muestra',fmt(r.muestra)],['N.º de auditoría del lote',r.n_auditoria?(r.n_auditoria+'.ª'+(N(r.reproceso)?' (reproceso)':'')):'']);
   if(T(g.MOTIVO_REPROCESO))d.push(['Motivo del reproceso',g.MOTIVO_REPROCESO]);
   var rx=(L&&L.reprocesada)||(T(r.reprocesada_en)?{en:r.reprocesada_en,por:r.reprocesada_por}:null);
-  if(rx&&res==='RECHAZADO')d.push(['Reprocesado (aprobado)',T(rx.en)+(T(rx.por)?(' · '+T(rx.por)):'')]);
+  if(res==='APROBADO REPROCESADO'&&!rx)rx={en:r.reprocesada_en,por:r.reprocesada_por};if(rx&&res==='RECHAZADO')res='APROBADO REPROCESADO';
+  if(rx&&res==='APROBADO REPROCESADO')d.push(['Reprocesado',T(rx.en)+(T(rx.por)?(' · '+T(rx.por)):'')]);
   d.push(['Registro',(U(r.captura)==='EN VIVO'?'En planta (en vivo)':'Digitado')+(T(g.TIMESTAMP)?(' · '+fFecha(g.TIMESTAMP.slice(0,10))+' '+g.TIMESTAMP.slice(11,16)):'')]);
   var filas=[], tot=0;
   if(L&&L.defectos){L.defectos.forEach(function(x){var c=N(x.CANTIDAD);if(c<=0)return;tot+=c;filas.push([T(x.SECCION),U(T(x.CATEGORIA)+(T(x.SUBTIPO)?(' '+T(x.SUBTIPO)):'')),c]);});}
   else T(r.defectos).split('-').forEach(function(p){var m=T(p).match(/^(.*\D)\s+(\d+(?:\.\d+)?)$/);if(m){var c=N(m[2]);tot+=c;filas.push(['',U(m[1]),c]);}else if(T(p))filas.push(['',U(p),'']);});
   if(!filas.length)tot=N(r.obs);
   var mu=N(r.muestra);
-  var h='<div class="enc"><img src="'+LOGO+'" alt="LIVES"><div class="tt"><h1>Reporte de auditoría · '+esc(TIPOS[t]||t)+'</h1><div class="cod">Calidad Manufactura · '+esc(r.id_auditoria)+'</div></div>'+(res?'<span class="est '+(res==='APROBADO'?'ok':(rx&&res==='RECHAZADO'?'rep':'no'))+'">'+(res==='APROBADO'?'Aprobado':(rx&&res==='RECHAZADO'?'Rechazado → Reprocesado':'Rechazado'))+'</span>':'')+'</div>';
+  var h='<div class="enc"><img src="'+LOGO+'" alt="LIVES"><div class="tt"><h1>Reporte de auditoría · '+esc(TIPOS[t]||t)+'</h1><div class="cod">Calidad Manufactura · '+esc(r.id_auditoria)+'</div></div>'+(res?'<span class="est '+(res==='APROBADO'?'ok':(res==='APROBADO REPROCESADO'?'rep':'no'))+'">'+(res==='APROBADO'?'Aprobado':(res==='APROBADO REPROCESADO'?'Aprobado reprocesado':'Rechazado'))+'</span>':'')+'</div>';
   h+='<div class="datos">'+d.map(function(x){return dato(x[0],x[1]);}).join('')+'</div>';
   h+='<h2>Defectos encontrados</h2>';
   h+=filas.length?('<table><thead><tr><th>Sección</th><th>Defecto</th><th class="n">Prendas</th></tr></thead><tbody>'+filas.map(function(f){return '<tr><td>'+esc(f[0]||'—')+'</td><td>'+esc(f[1])+'</td><td class="n">'+esc(f[2]===''?'—':fmt(f[2]))+'</td></tr>';}).join('')+
@@ -1149,8 +1151,8 @@ function pintarRep(x){
   var f=x.filas||[],pend=f.filter(function(y){return U(y.resultado)==='RECHAZADO'&&!T(y.reprocesada_en);}).length,
       hechas=f.filter(function(y){return T(y.reprocesada_en);}).length,e=x.tipo==='EMPAQUE';
   $('rbRepTxt').textContent=x.bloque
-    ?('Este bloque tiene '+f.length+' auditoría(s) de la misma auditora e inspectora. Los rechazos se marcan como reprocesados y aprobados; el resultado original se conserva en los indicadores.')
-    :('Los rechazos se marcan como reprocesados y aprobados'+(x.tipo==='CLIENTE'?', con todos sus colores':'')+'; el resultado original se conserva en los indicadores.');
+    ?('Este bloque tiene '+f.length+' auditoría(s) de la misma auditora e inspectora. Los rechazos quedan como «Aprobado reprocesado»; en los dashboards van aparte del aprobado y cuentan como rechazo a la primera.')
+    :('Los rechazos se marcan como reprocesados'+(x.tipo==='CLIENTE'?', con todos sus colores':'')+'; quedan como «Aprobado reprocesado», aparte del aprobado, y cuentan como rechazo a la primera.');
   $('rbRepL').innerHTML='<table><thead><tr><th>Fecha</th><th>'+(x.bloque?'Línea · Inspectora':'Color · PO')+'</th><th class="n">'+(e?'Cajas':'Lote')+'</th><th class="n">'+(e?'Prendas':'Muestra')+'</th><th class="n">Def.</th><th>Resultado</th></tr></thead><tbody>'+
     f.map(function(y){return '<tr><td>'+esc(y.fecha)+'</td><td>'+esc(x.bloque?[T(y.linea),T(y.inspector)].filter(Boolean).join(' · '):[T(y.color),T(y.po)].filter(Boolean).join(' · '))+'</td><td class="n">'+fmt(y.lote)+'</td><td class="n">'+fmt(y.muestra)+'</td><td class="n">'+fmt(y.defectuosas)+'</td><td>'+pillR(y)+'</td></tr>';}).join('')+'</tbody></table>';
   var b=$('rbRepSi');b.style.display=pend?'':'none';b.textContent='Marcar como reprocesados ('+pend+')';
@@ -1234,14 +1236,14 @@ document.addEventListener('click',function(e){
   leerTodo().then(function(l){R=l;TOTAL=l.length;COMPLETO=true;pintar();b.disabled=false;b.textContent=t0;b.click();},function(err){b.disabled=false;b.textContent=t0;alert('No se pudo leer todo para el Excel: '+err.message);});
 },true);
 window.LS_XLS={ancla:function(){return $('rbDash');},clase:'rbB sec',datos:function(){
-  var por={};R.forEach(function(r){var t=U(r.tipo_auditoria);var o=por[t]||(por[t]={tipo:TIPOS[t]||t,n:0,ap:0,re:0,lote:0,mu:0,def:0});o.n++;if(U(r.resultado)==='APROBADO')o.ap++;if(U(r.resultado)==='RECHAZADO')o.re++;o.lote+=N(r.lote);o.mu+=N(r.muestra);o.def+=N(r.obs);});
-  var res=Object.keys(por).map(function(k){var o=por[k];return {tipo:o.tipo,n:o.n,ap:o.ap,re:o.re,pr:o.n?o.re/o.n:null,lote:o.lote,mu:o.mu,def:o.def};});
+  var por={};R.forEach(function(r){var t=U(r.tipo_auditoria);var o=por[t]||(por[t]={tipo:TIPOS[t]||t,n:0,ap:0,ar:0,re:0,lote:0,mu:0,def:0});o.n++;if(U(r.resultado)==='APROBADO')o.ap++;else if(esAR(r))o.ar++;else if(U(r.resultado)==='RECHAZADO')o.re++;o.lote+=N(r.lote);o.mu+=N(r.muestra);o.def+=N(r.obs);});
+  var res=Object.keys(por).map(function(k){var o=por[k];return {tipo:o.tipo,n:o.n,ap:o.ap,ar:o.ar,re:o.re,pr:o.n?(o.ar+o.re)/o.n:null,lote:o.lote,mu:o.mu,def:o.def};});
   var filtro=Object.keys(F).map(function(k){var x=F[k];return POR.filter(function(p){return p[0]===k;})[0][1]+': '+(k==='fecha'?((x.desde?fFecha(x.desde):'…')+' a '+(x.hasta?fFecha(x.hasta):'hoy')):(k==='tipo'?TIPOS[x]:x));}).join(' · ');
   return {titulo:'Auditorías de Planta',sub:filtro||'Todas las auditorías',origen:'Auditorías de Planta · Calidad Manufactura',
-    formula:'% de rechazo = auditorías rechazadas ÷ auditorías del tipo. En Empaque el lote son cajas revisadas y la muestra, prendas revisadas.',
-    resumen:[{titulo:'Resumen por tipo',columnas:[{titulo:'Tipo',campo:'tipo',tipo:'texto'},{titulo:'Auditorías',campo:'n',tipo:'entero'},{titulo:'Aprobadas',campo:'ap',tipo:'entero'},{titulo:'Rechazadas',campo:'re',tipo:'entero'},{titulo:'% de rechazo',campo:'pr',tipo:'porcentaje'},{titulo:'Lote',campo:'lote',tipo:'entero'},{titulo:'Muestra',campo:'mu',tipo:'entero'},{titulo:'Prendas con defecto',campo:'def',tipo:'entero'}],filas:res}],
+    formula:'% de rechazo a la primera = (aprobadas reprocesadas + rechazadas) ÷ auditorías del tipo. En Empaque el lote son cajas revisadas y la muestra, prendas revisadas.',
+    resumen:[{titulo:'Resumen por tipo',columnas:[{titulo:'Tipo',campo:'tipo',tipo:'texto'},{titulo:'Auditorías',campo:'n',tipo:'entero'},{titulo:'Aprobadas',campo:'ap',tipo:'entero'},{titulo:'Aprobadas reprocesadas',campo:'ar',tipo:'entero'},{titulo:'Rechazadas',campo:'re',tipo:'entero'},{titulo:'% de rechazo a la primera',campo:'pr',tipo:'porcentaje'},{titulo:'Lote',campo:'lote',tipo:'entero'},{titulo:'Muestra',campo:'mu',tipo:'entero'},{titulo:'Prendas con defecto',campo:'def',tipo:'entero'}],filas:res}],
     detalle:{congelarCols:2,columnas:[{titulo:'Fecha',campo:'f',tipo:'fecha'},{titulo:'Tipo',campo:'t',tipo:'texto'},{titulo:'OP',campo:'op',tipo:'texto'},{titulo:'Cliente',campo:'cliente',tipo:'texto'},{titulo:'Grupo',campo:'grupo',tipo:'texto'},{titulo:'Estilo',campo:'estilo',tipo:'texto'},{titulo:'Estilo cliente',campo:'e_cliente',tipo:'texto'},{titulo:'Color',campo:'color',tipo:'texto'},{titulo:'PO',campo:'po',tipo:'texto'},{titulo:'Destino',campo:'destino',tipo:'texto'},{titulo:'Lote / cajas revisadas',campo:'lote',tipo:'entero'},{titulo:'Muestra / prendas revisadas',campo:'muestra',tipo:'entero'},{titulo:'Prendas con defecto',campo:'obs',tipo:'entero'},{titulo:'Auditora',campo:'auditor',tipo:'texto'},{titulo:'Inspectora',campo:'inspector',tipo:'texto'},{titulo:'Línea',campo:'linea',tipo:'texto'},{titulo:'Resultado',campo:'resultado',tipo:'texto'},{titulo:'Reprocesado',campo:'reprocesado',tipo:'texto'},{titulo:'Defectos',campo:'defectos',tipo:'texto'},{titulo:'Registro',campo:'cap',tipo:'texto'}],
-      filas:R.map(function(r){var p=T(r.fecha).split('-');return {f:p.length===3?new Date(+p[0],+p[1]-1,+p[2]):null,t:TIPOS[U(r.tipo_auditoria)]||r.tipo_auditoria,op:r.op,cliente:r.cliente,grupo:r.grupo,estilo:r.estilo,e_cliente:r.e_cliente,color:r.color,po:r.po,destino:r.destino,lote:N(r.lote),muestra:N(r.muestra),obs:N(r.obs),auditor:r.auditor,inspector:r.inspector,linea:r.linea,resultado:r.resultado,reprocesado:T(r.reprocesada_en)?('Sí · '+T(r.reprocesada_en)+(T(r.reprocesada_por)?(' · '+T(r.reprocesada_por)):'')):'',defectos:r.defectos,cap:U(r.captura)==='EN VIVO'?'En planta':'Digitado'};})}};
+      filas:R.map(function(r){var p=T(r.fecha).split('-');return {f:p.length===3?new Date(+p[0],+p[1]-1,+p[2]):null,t:TIPOS[U(r.tipo_auditoria)]||r.tipo_auditoria,op:r.op,cliente:r.cliente,grupo:r.grupo,estilo:r.estilo,e_cliente:r.e_cliente,color:r.color,po:r.po,destino:r.destino,lote:N(r.lote),muestra:N(r.muestra),obs:N(r.obs),auditor:r.auditor,inspector:r.inspector,linea:r.linea,resultado:esAR(r)?'APROBADO REPROCESADO':r.resultado,reprocesado:T(r.reprocesada_en)?('Sí · '+T(r.reprocesada_en)+(T(r.reprocesada_por)?(' · '+T(r.reprocesada_por)):'')):'',defectos:r.defectos,cap:U(r.captura)==='EN VIVO'?'En planta':'Digitado'};})}};
 }};
 
 /* ---------- vistas ---------- */
