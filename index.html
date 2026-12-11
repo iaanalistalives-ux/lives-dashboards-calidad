@@ -1206,7 +1206,7 @@ function hojaFo234(r,L,cat){
   else h+='<div class="nada">Sin check list registrado.</div>';
   var cj=(L&&L.cajasDetalle)||[];
   if(cj.length){var tc=0;h+='<h2>Detalle por caja</h2><table class="cjs"><thead><tr><th>N° caja</th><th>Color</th><th>Talla</th><th class="n">Cantidad</th><th>A/R</th><th>Comentario</th></tr></thead><tbody>'+
-    cj.map(function(x){tc+=N(x.cantidad);var a=U(x.ar);return '<tr><td>'+esc(x.caja)+'</td><td>'+esc(x.color)+'</td><td>'+esc(x.talla)+'</td><td class="n">'+fmt(x.cantidad)+'</td><td class="ar '+(a==='A'?'ok':'no')+'">'+esc(a)+'</td><td>'+esc(x.comentario||'')+'</td></tr>';}).join('')+
+    cj.map(function(x){tc+=N(x.cantidad);var a=U(x.ar);if(a==='R'&&rep)a='R/A';return '<tr><td>'+esc(x.caja)+'</td><td>'+esc(x.color)+'</td><td>'+esc(x.talla)+'</td><td class="n">'+fmt(x.cantidad)+'</td><td class="ar '+(a==='R'?'no':'ok')+'">'+esc(a)+'</td><td>'+esc(x.comentario||'')+'</td></tr>';}).join('')+
     '</tbody><tfoot><tr><td colspan="3">Total</td><td class="n">'+fmt(tc)+'</td><td colspan="2"></td></tr></tfoot></table>';}
   h+='<h2>Defectos encontrados</h2>';
   h+=defs.length?('<table><thead><tr><th>Defecto</th><th class="n">Prendas</th></tr></thead><tbody>'+defs.map(function(d){return '<tr><td>'+esc(d[0])+'</td><td class="n">'+fmt(d[1])+'</td></tr>';}).join('')+'</tbody></table>'):'<div class="nada">Sin defectos.</div>';
