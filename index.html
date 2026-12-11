@@ -865,10 +865,11 @@ html.lsSubSi .rbPuede{display:inline-flex!important}
 #rbHoja .otros{font-size:12px;margin-top:6px;color:#1F2D2A}
 #rbHoja .res2{display:flex;gap:18px;justify-content:flex-end;font-size:13px;margin:6px 0}
 #rbHoja .res2 i{display:inline-block;width:16px;height:16px;border:1.5px solid #0E3B36;border-radius:3px;vertical-align:-3px;margin-left:6px;text-align:center;font-style:normal;font-weight:800;line-height:14px}
-#rbHoja .ck{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #9AA9A4;font-size:12.5px}
+#rbHoja .ck{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,auto);grid-auto-flow:column;border:1px solid #9AA9A4;font-size:12.5px}
 #rbHoja .ck div{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #E3ECE9;border-right:1px solid #E3ECE9}
 #rbHoja .ck i{display:inline-block;width:16px;height:16px;border:1.5px solid #0E3B36;border-radius:3px;text-align:center;font-style:normal;font-weight:800;line-height:14px;color:#0B5F46}
 #rbHoja .nada{font-size:12.5px;color:#5F726C}
+#rbHoja table.cjs td.ar{font-weight:800;text-align:center}#rbHoja table.cjs td.ar.ok{color:#0B5F46}#rbHoja table.cjs td.ar.no{color:#B42318}
 .rbAnu{background:#fff;border-radius:14px;max-width:480px;width:100%;margin-top:8vh;padding:18px}
 .rbAnu h3{margin:0 0 6px;color:#0E3B36}
 .rbAnu p{margin:0 0 10px;font-size:14px;color:#4E6B78}
@@ -1158,26 +1159,29 @@ function leerDefs(ids){
   });
 }
 function hojaFo291(r,filas,defs){
-  var t=U(r.tipo_auditoria), f0=filas[0]||{};
+  /* 11/12/2026 (Christian): las 12 columnas del papel van fijas; cada otro defecto que aparezca en el bloque
+     lleva su propia columna (no se juntan en «Otros»). Si no hay ninguno, queda la columna OTROS vacía, como en el papel. */
+  var t=U(r.tipo_auditoria), f0=filas[0]||{}, extra=[];
+  filas.forEach(function(x){(defs[x.id]||[]).forEach(function(d){if(colFo291(d.nombre)===FO291.length&&extra.indexOf(d.nombre)<0)extra.push(d.nombre);});});
+  var cols=FO291.map(function(c){return c[0];}).concat(extra.length?extra:['OTROS']);
+  function col(n){var k=colFo291(n);return k<FO291.length?k:FO291.length+Math.max(0,extra.indexOf(n));}
   var lin=filas.map(function(x){return T(x.linea);}).filter(function(v,i,a){return v&&a.indexOf(v)===i;}).join(' + ');
   var h='<div class="fp"><img src="'+LOGO+'" alt="LIVES"><h1>Auditoría final - Salida de inspección (AC-007-25)</h1><span class="fo">FO 291</span></div>';
   h+='<div class="cab"><div><span>Auditor:</span><b>'+esc(T(f0.auditor)||T(r.auditor)||'—')+'</b></div><div><span>Inspector de servicio:</span><b>'+esc(T(f0.inspector)||T(r.inspector)||'—')+'</b></div>'+
      '<div><span>Fecha:</span><b>'+esc(T(f0.fecha)||fFecha(r.fecha))+'</b></div><div><span>'+(t==='LINEAS'?'Línea:':'Tipo:')+'</span><b>'+esc(t==='LINEAS'?(lin||'—'):TIPOS[t])+'</b></div></div>';
-  h+='<table class="fo291"><colgroup><col style="width:8%"><col style="width:10%"><col style="width:7%"><col style="width:4.5%"><col style="width:4.5%">'+FO291.map(function(){return '<col>';}).join('')+'<col><col style="width:5.5%"><col style="width:4.5%"></colgroup>'+
-     '<thead><tr><th rowspan="2">Grupo</th><th rowspan="2">Color</th><th rowspan="2">Estilo</th><th rowspan="2">Lote</th><th rowspan="2">Muestra</th><th colspan="'+(FO291.length+1)+'">Motivo del rechazo</th><th rowspan="2">Total defectos</th><th rowspan="2">A/R</th></tr><tr>'+
-     FO291.map(function(c){return '<th class="v"><div>'+esc(c[0])+'</div></th>';}).join('')+'<th class="v"><div>OTROS</div></th></tr></thead><tbody>';
-  var otros=[];
-  filas.forEach(function(x,i){
-    var c=FO291.map(function(){return 0;}).concat([0]), tot=0;
-    (defs[x.id]||[]).forEach(function(d){var k=colFo291(d.nombre);c[k]+=d.cantidad;tot+=d.cantidad;if(k===FO291.length)otros.push((i+1)+') '+d.nombre+' '+fmt(d.cantidad));});
+  h+='<table class="fo291"><colgroup><col style="width:8%"><col style="width:10%"><col style="width:7%"><col style="width:4.5%"><col style="width:4.5%">'+cols.map(function(){return '<col>';}).join('')+'<col style="width:5.5%"><col style="width:4.5%"></colgroup>'+
+     '<thead><tr><th rowspan="2">Grupo</th><th rowspan="2">Color</th><th rowspan="2">Estilo</th><th rowspan="2">Lote</th><th rowspan="2">Muestra</th><th colspan="'+cols.length+'">Motivo del rechazo</th><th rowspan="2">Total defectos</th><th rowspan="2">A/R</th></tr><tr>'+
+     cols.map(function(c){return '<th class="v"><div>'+esc(c)+'</div></th>';}).join('')+'</tr></thead><tbody>';
+  filas.forEach(function(x){
+    var c=cols.map(function(){return 0;}), tot=0;
+    (defs[x.id]||[]).forEach(function(d){c[col(d.nombre)]+=d.cantidad;tot+=d.cantidad;});
     if(!tot&&N(x.defectuosas))tot=N(x.defectuosas);
     var a=ar(x);
     h+='<tr'+(x.id===r.id_auditoria&&filas.length>1?' class="sel"':'')+'><td class="t">'+esc(x.grupo||'')+'</td><td class="t">'+esc(x.color||'')+'</td><td class="t">'+esc(x.estilo||'')+'</td><td>'+fmt(x.lote)+'</td><td>'+fmt(x.muestra)+'</td>'+
        c.map(function(v){return '<td>'+(v?fmt(v):'')+'</td>';}).join('')+'<td><b>'+(tot?fmt(tot):'')+'</b></td><td class="ar '+(a==='A'?'ok':(a==='R'?'no':'rep'))+'">'+esc(a)+'</td></tr>';
   });
   h+='</tbody></table>';
-  if(otros.length)h+='<div class="otros"><b>Otros:</b> '+otros.map(esc).join(' · ')+'</div>';
-  if(filas.some(function(x){return T(x.reprocesada_en);}))h+='<div class="otros">R/A: rechazada y aprobada al reprocesar.</div>';
+  h+='<div class="otros">A: aprobado · R: rechazado'+(filas.some(function(x){return T(x.reprocesada_en);})?' · R/A: rechazado y aprobado al reprocesar':'')+'</div>';
   h+='<div class="pie">OP '+esc(filas.map(function(x){return T(x.op);}).filter(function(v,i,a){return v&&a.indexOf(v)===i;}).join(' + ')||'—')+' · Generado el '+new Date().toLocaleString('es-PE')+' desde Auditorías de Planta · LIVES</div>';
   return h;
 }
@@ -1188,7 +1192,8 @@ function hojaFo234(r,L,cat){
   var h='<div class="fp"><img src="'+LOGO+'" alt="LIVES"><h1>Reporte de auditoría final empaque</h1><span class="fo">FO-234</span></div>';
   h+='<div class="cab"><div><span>Cliente:</span><b>'+esc(T(r.cliente)||'—')+'</b></div><div><span>Estilo cliente:</span><b>'+esc(T(r.e_cliente)||'—')+'</b></div><div><span>Auditor:</span><b>'+esc(auds||'—')+'</b></div><div><span>Fecha:</span><b>'+esc(fFecha(r.fecha))+'</b></div>'+
      '<div><span>Grupo:</span><b>'+esc(T(r.grupo)||'—')+'</b></div><div><span>Cantidad cajas:</span><b>'+(N(r.cajas)?fmt(r.cajas):'—')+'</b></div><div><span>OP:</span><b>'+esc(T(r.op)||'—')+'</b></div><div><span>Color:</span><b>'+esc(T(r.color)||'—')+'</b></div>'+
-     '<div><span>Estilo LIVES:</span><b>'+esc(T(r.estilo)||'—')+'</b></div><div><span>Destino:</span><b>'+esc(T(r.destino)||'—')+'</b></div><div><span>P.O.:</span><b>'+esc(T(r.po)||'—')+'</b></div><div><span>Cajas revisadas:</span><b>'+fmt(r.lote)+'</b></div></div>';
+     '<div><span>Estilo LIVES:</span><b>'+esc(T(r.estilo)||'—')+'</b></div><div><span>Destino:</span><b>'+esc(T(r.destino)||'—')+'</b></div><div><span>P.O.:</span><b>'+esc(T(r.po)||'—')+'</b></div><div><span>Cajas revisadas:</span><b>'+fmt(r.lote)+'</b></div>'+
+     '<div><span>Usuario:</span><b>'+esc((L&&L.lineaProducto&&L.lineaProducto.nombre)||'—')+'</b></div></div>';
   var defs=[],tot=0;
   if(L&&L.defectos)L.defectos.forEach(function(x){var c=N(x.CANTIDAD);if(c<=0)return;tot+=c;defs.push([U(T(x.CATEGORIA)+(T(x.SUBTIPO)?(' '+T(x.SUBTIPO)):'')),c]);});
   else defsDeTexto(r.defectos).forEach(function(d){tot+=d.cantidad;defs.push([d.nombre,d.cantidad]);});
@@ -1199,6 +1204,10 @@ function hojaFo234(r,L,cat){
   var marc=(L&&L.checklist)||[];
   if(cat&&cat.length&&marc.length)h+='<div class="ck">'+cat.map(function(c){return '<div><span>'+esc(c.nombre)+'</span><i>'+(marc.indexOf(c.codigo)>=0?'✓':'')+'</i></div>';}).join('')+'</div>';
   else h+='<div class="nada">Sin check list registrado.</div>';
+  var cj=(L&&L.cajasDetalle)||[];
+  if(cj.length){var tc=0;h+='<h2>Detalle por caja</h2><table class="cjs"><thead><tr><th>N° caja</th><th>Color</th><th>Talla</th><th class="n">Cantidad</th><th>A/R</th><th>Comentario</th></tr></thead><tbody>'+
+    cj.map(function(x){tc+=N(x.cantidad);var a=U(x.ar);return '<tr><td>'+esc(x.caja)+'</td><td>'+esc(x.color)+'</td><td>'+esc(x.talla)+'</td><td class="n">'+fmt(x.cantidad)+'</td><td class="ar '+(a==='A'?'ok':'no')+'">'+esc(a)+'</td><td>'+esc(x.comentario||'')+'</td></tr>';}).join('')+
+    '</tbody><tfoot><tr><td colspan="3">Total</td><td class="n">'+fmt(tc)+'</td><td colspan="2"></td></tr></tfoot></table>';}
   h+='<h2>Defectos encontrados</h2>';
   h+=defs.length?('<table><thead><tr><th>Defecto</th><th class="n">Prendas</th></tr></thead><tbody>'+defs.map(function(d){return '<tr><td>'+esc(d[0])+'</td><td class="n">'+fmt(d[1])+'</td></tr>';}).join('')+'</tbody></table>'):'<div class="nada">Sin defectos.</div>';
   if(T(g.OBSERVACION))h+='<h2>Comentario</h2><div style="font-size:13px">'+esc(g.OBSERVACION)+'</div>';
