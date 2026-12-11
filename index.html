@@ -1068,7 +1068,10 @@ function leerTodo(){
     .then(function(l){todas=todas.concat(l);return l.length===1000&&todas.length<60000?pag(d+1000):todas;});}
   return pag(0);
 }
+/* 11/12/2026 (Christian): al entrar (y con Limpiar o sin ningún filtro) se ve todo lo registrado del 1 del mes a hoy, como en las pantallas migradas; ya no los 500 más recientes */
+function mesActual(){var d=new Date(),z=function(n){return (n<10?'0':'')+n;},y=d.getFullYear(),m=z(d.getMonth()+1);return {desde:y+'-'+m+'-01',hasta:y+'-'+m+'-'+z(d.getDate())};}
 function cargar(){
+  if(!Object.keys(F).length){F.fecha=mesActual();pintarPor();}
   var t=++turno, hay=Object.keys(F).length>0;
   SEL=-1;$('rbEstado').style.display='';$('rbEstado').className='rbVacio';$('rbEstado').textContent='Cargando auditorías…';
   $('rbBody').innerHTML='';$('rbCards').innerHTML='<div class="rbVacio">Cargando auditorías…</div>';$('rbNota').textContent='';botones();
