@@ -860,9 +860,10 @@ html.lsSubSi .rbPuede{display:inline-flex!important}
 #rbHoja tfoot td{font-weight:800;border-top:2px solid #0E3B36}
 #rbHoja .pie{margin-top:18px;font-size:11.5px;color:#6B7280}
 /* 11/12/2026 · hojas como los formatos en papel: FO 291 (Líneas / Serv. Inspección, por inspectora) y FO-234 (Empaque) */
-.rbCaja.ancha{max-width:1240px}
+/* 15/12/2026 (Christian): FO 291 y FO-234 salen en hoja A4 VERTICAL (ya solo van las columnas de los defectos marcados) */
+.rbCaja.ancha{max-width:960px}
 .rbCaja.ancha .rbCuerpo{overflow-x:auto}
-.rbCaja.ancha #rbHoja{min-width:1000px}
+.rbCaja.ancha #rbHoja{min-width:760px}
 #rbHoja .fp{display:flex;align-items:center;gap:14px;margin-bottom:10px}
 #rbHoja .fp img{height:30px}
 #rbHoja .fp h1{flex:1;text-align:center;font-size:17px;margin:0;color:#0E3B36;text-transform:uppercase;letter-spacing:.02em}
@@ -874,7 +875,7 @@ html.lsSubSi .rbPuede{display:inline-flex!important}
 #rbHoja table.fo291{font-size:12px;table-layout:fixed}
 #rbHoja table.fo291 th,#rbHoja table.fo291 td{border:1px solid #9AA9A4;padding:4px 3px;text-align:center;vertical-align:middle}
 #rbHoja table.fo291 th{background:#E3ECE9;color:#0E3B36;font-size:9.5px;line-height:1.15}
-#rbHoja table.fo291 th.v{height:96px;white-space:nowrap}
+#rbHoja table.fo291 th.v{height:96px;white-space:nowrap;padding:5px 1px}
 #rbHoja table.fo291 th.v div{writing-mode:vertical-rl;transform:rotate(180deg);margin:0 auto}
 #rbHoja table.fo291 td.t{text-align:left;word-break:break-word}
 #rbHoja table.fo291 td.ar{font-weight:800}
@@ -887,6 +888,26 @@ html.lsSubSi .rbPuede{display:inline-flex!important}
 #rbHoja .ck div{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-bottom:1px solid #E3ECE9;border-right:1px solid #E3ECE9}
 #rbHoja .ck i{display:inline-block;width:16px;height:16px;border:1.5px solid #0E3B36;border-radius:3px;text-align:center;font-style:normal;font-weight:800;line-height:14px;color:#0B5F46}
 #rbHoja .nada{font-size:12.5px;color:#5F726C}
+/* 15/12/2026 · FO-234 parecido al papel */
+#rbHoja .fp.e234 h1{text-decoration:underline;text-transform:none;font-size:19px}
+#rbHoja .cab.c3{grid-template-columns:repeat(3,1fr);gap:0 22px}
+#rbHoja .cab.c3 .col{display:flex;flex-direction:column;gap:4px}
+#rbHoja .cab.c3 .col>div{border-bottom:1px solid #9AA9A4;padding:2px 0;display:flex;gap:6px}
+#rbHoja .cab.c3 .col span{min-width:92px}
+#rbHoja .m234{display:grid;grid-template-columns:1fr 1fr auto;gap:18px;align-items:center;border-top:1.5px solid #0E3B36;border-bottom:1.5px solid #0E3B36;padding:8px 0;margin:4px 0 8px;font-size:13px}
+#rbHoja .m234>div:not(.res3){display:flex;gap:6px;border-bottom:1px solid #9AA9A4;padding-bottom:2px}
+#rbHoja .m234 span{font-size:10.5px;text-transform:uppercase;color:#5F726C;padding-top:2px;white-space:nowrap}
+#rbHoja .res3{display:flex;flex-direction:column;gap:6px;align-items:flex-end;font-size:12.5px}
+#rbHoja .res3 i{display:inline-block;width:18px;height:16px;border:1.5px solid #0E3B36;border-radius:2px;vertical-align:-3px;margin-left:8px;text-align:center;font-style:normal;font-weight:800;line-height:14px;color:#0B5F46}
+#rbHoja .tt234{text-align:center;font-weight:800;color:#0E3B36;font-size:14px;margin:10px 0 4px}
+#rbHoja table.fo291.cjs,#rbHoja table.fo291.dfs{margin-top:6px}
+#rbHoja table.fo291 tr.blk td{height:20px}
+#rbHoja table.fo291 td.vac{color:#5F726C;font-style:italic}
+#rbHoja table.fo291 tfoot td{font-weight:800;border-top:2px solid #0E3B36}
+#rbHoja .com234{font-size:13px;border:1px solid #9AA9A4;padding:6px 8px;min-height:34px}
+#rbHoja .pie.p234{display:flex;justify-content:space-between;gap:10px}
+#rbHoja .pie.p234 b{color:#0E3B36;font-size:13px;white-space:nowrap}
+@media screen and (max-width:700px){#rbHoja .cab.c3{grid-template-columns:1fr;gap:4px}#rbHoja .m234{grid-template-columns:1fr 1fr}#rbHoja .res3{grid-column:1/-1;flex-direction:row;justify-content:flex-end;gap:16px}#rbHoja .ck{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-flow:row}}
 #rbHoja table.cjs td.ar{font-weight:800;text-align:center}#rbHoja table.cjs td.ar.ok{color:#0B5F46}#rbHoja table.cjs td.ar.no{color:#B42318}
 .rbAnu{background:#fff;border-radius:14px;max-width:480px;width:100%;margin-top:8vh;padding:18px}
 .rbAnu h3{margin:0 0 6px;color:#0E3B36}
@@ -908,7 +929,7 @@ html.lsSubSi .rbPuede{display:inline-flex!important}
   html.rbImprime .rbCuerpo{padding:0}
   @page{size:A4 portrait;margin:10mm}
   /* 11/12/2026 (Christian): al imprimir, la hoja se acomoda a la página: sin barra de desplazamiento ni corte.
-     FO 291 (Líneas / Serv. Inspección) sale en A4 horizontal, como el papel; FO-234 y los demás en vertical (ver #rbPagina). */
+     Desde el 15/12/2026 todas salen en A4 vertical, también el FO 291 (ver #rbPagina). */
   html.rbImprime,html.rbImprime body{overflow:visible!important;height:auto!important;background:#fff!important}
   html.rbImprime #rbPdfV,html.rbImprime .rbCaja,html.rbImprime .rbCaja.ancha,html.rbImprime .rbCuerpo,html.rbImprime .rbCaja.ancha .rbCuerpo{overflow:visible!important;max-width:none!important;width:100%!important;max-height:none!important;height:auto!important;border-radius:0}
   html.rbImprime #rbHoja,html.rbImprime .rbCaja.ancha #rbHoja{min-width:0!important;width:100%!important;padding:0!important;border-radius:0;box-sizing:border-box}
@@ -1199,17 +1220,18 @@ function hojaFo291(r,filas,defs){
   /* 11/12/2026 (Christian): las 12 columnas del papel van fijas; cada otro defecto que aparezca en el bloque
      lleva su propia columna (no se juntan en «Otros»). Si no hay ninguno, queda la columna OTROS vacía, como en el papel. */
   /* 11/12/2026 (Christian): solo salen las columnas de los defectos marcados en el bloque (en el orden del papel; los demás después) */
-  var t=U(r.tipo_auditoria), f0=filas[0]||{}, extra=[], usa={};
-  filas.forEach(function(x){(defs[x.id]||[]).forEach(function(d){var k=colFo291(d.nombre);if(k<FO291.length)usa[k]=1;else if(extra.indexOf(d.nombre)<0)extra.push(d.nombre);});});
-  var fijas=FO291.map(function(c,k){return k;}).filter(function(k){return usa[k];});
-  var cols=fijas.map(function(k){return FO291[k][0];}).concat(extra);
+  /* 15/12/2026 (Christian): cada columna lleva el defecto EXACTO (ej. MANCHAS ACEITE y MANCHAS SUCIEDAD van aparte, ya no «MANCHAS»);
+     el orden sigue el papel (por la columna del FO 291 a la que pertenece) y luego los demás, como aparecen. */
+  var t=U(r.tipo_auditoria), f0=filas[0]||{}, vistos=[];
+  filas.forEach(function(x){(defs[x.id]||[]).forEach(function(d){if(vistos.indexOf(d.nombre)<0)vistos.push(d.nombre);});});
+  var cols=vistos.map(function(n,i){return {n:n,k:colFo291(n),i:i};}).sort(function(a,b){return a.k-b.k||a.i-b.i;}).map(function(c){return c.n;});
   if(!cols.length)cols=['SIN DEFECTOS'];
-  function col(n){var k=colFo291(n);return k<FO291.length?fijas.indexOf(k):fijas.length+Math.max(0,extra.indexOf(n));}
+  function col(n){return Math.max(0,cols.indexOf(n));}
   var lin=filas.map(function(x){return T(x.linea);}).filter(function(v,i,a){return v&&a.indexOf(v)===i;}).join(' + ');
   var h='<div class="fp"><img src="'+LOGO+'" alt="LIVES"><h1>Auditoría final - Salida de inspección (AC-007-25)</h1><span class="fo">FO 291</span></div>';
   h+='<div class="cab"><div><span>Auditor:</span><b>'+esc(T(f0.auditor)||T(r.auditor)||'—')+'</b></div><div><span>Inspector de servicio:</span><b>'+esc(T(f0.inspector)||T(r.inspector)||'—')+'</b></div>'+
      '<div><span>Fecha:</span><b>'+esc(T(f0.fecha)||fFecha(r.fecha))+'</b></div><div><span>'+(t==='LINEAS'?'Línea:':'Tipo:')+'</span><b>'+esc(t==='LINEAS'?(lin||'—'):TIPOS[t])+'</b></div></div>';
-  h+='<table class="fo291"><colgroup><col style="width:8%"><col style="width:10%"><col style="width:7%"><col style="width:4.5%"><col style="width:4.5%">'+cols.map(function(){return '<col>';}).join('')+'<col style="width:5.5%"><col style="width:4.5%"></colgroup>'+
+  h+='<table class="fo291"><colgroup><col style="width:9%"><col style="width:11%"><col style="width:8%"><col style="width:5.5%"><col style="width:6%">'+cols.map(function(){return '<col>';}).join('')+'<col style="width:6.5%"><col style="width:6.5%"></colgroup>'+
      '<thead><tr><th rowspan="2">Grupo</th><th rowspan="2">Color</th><th rowspan="2">Estilo</th><th rowspan="2">Lote</th><th rowspan="2">Muestra</th><th colspan="'+cols.length+'">Motivo del rechazo</th><th rowspan="2">Total defectos</th><th rowspan="2">A/R</th></tr><tr>'+
      cols.map(function(c){return '<th class="v"><div>'+esc(c)+'</div></th>';}).join('')+'</tr></thead><tbody>';
   filas.forEach(function(x){
@@ -1227,31 +1249,41 @@ function hojaFo291(r,filas,defs){
 }
 /* ---- FO-234 · Reporte de Auditoría Final Empaque ---- */
 function hojaFo234(r,L,cat){
+  /* 15/12/2026 (Christian): la hoja de Empaque se parece al papel FO-234: cabecera en tres columnas con líneas,
+     muestra / total de defectos con las casillas Aprobado y Rechazado, «Check list» de 4 x 4 con casillas,
+     cuadrícula N° caja / Color / Talla / Cantidad / A/R / Comentario, y FO-234 abajo a la derecha. Sin firmas.
+     Se agregan (no están en el papel): OP, color, cajas revisadas y los defectos con su tipo exacto. */
   var g=(L&&L.registro)||{}, res=U(r.resultado), auds=(L&&L.auditores&&L.auditores.length)?L.auditores.join(' + '):T(r.auditor);
-  var rep=res==='RECHAZADO'&&T(r.reprocesada_en);
-  var h='<div class="fp"><img src="'+LOGO+'" alt="LIVES"><h1>Reporte de auditoría final empaque</h1><span class="fo">FO-234</span></div>';
-  h+='<div class="cab"><div><span>Cliente:</span><b>'+esc(T(r.cliente)||'—')+'</b></div><div><span>Estilo cliente:</span><b>'+esc(T(r.e_cliente)||'—')+'</b></div><div><span>Auditor:</span><b>'+esc(auds||'—')+'</b></div><div><span>Fecha:</span><b>'+esc(fFecha(r.fecha))+'</b></div>'+
-     '<div><span>Grupo:</span><b>'+esc(T(r.grupo)||'—')+'</b></div><div><span>Cantidad cajas:</span><b>'+(N(r.cajas)?fmt(r.cajas):'—')+'</b></div><div><span>OP:</span><b>'+esc(T(r.op)||'—')+'</b></div><div><span>Color:</span><b>'+esc(T(r.color)||'—')+'</b></div>'+
-     '<div><span>Estilo LIVES:</span><b>'+esc(T(r.estilo)||'—')+'</b></div><div><span>Destino:</span><b>'+esc(T(r.destino)||'—')+'</b></div><div><span>P.O.:</span><b>'+esc(T(r.po)||'—')+'</b></div><div><span>Cajas revisadas:</span><b>'+fmt(r.lote)+'</b></div>'+
-     '<div><span>Usuario:</span><b>'+esc((L&&L.lineaProducto&&L.lineaProducto.nombre)||'—')+'</b></div></div>';
+  var rep=res==='RECHAZADO'&&T(r.reprocesada_en), apr=res==='APROBADO'||res==='APROBADO REPROCESADO'||rep;
+  function c(k,v){return '<div><span>'+k+'</span><b>'+esc(T(v)===''?'—':v)+'</b></div>';}
+  var h='<div class="fp e234"><img src="'+LOGO+'" alt="LIVES"><h1>Reporte de Auditoría Final Empaque</h1><span class="fo">OP '+esc(T(r.op)||'—')+'</span></div>';
+  h+='<div class="cab c3">'+
+     '<div class="col">'+c('Cliente',T(r.cliente))+c('Grupo',T(r.grupo))+c('Estilo LIVES',T(r.estilo))+c('P.O.',T(r.po))+'</div>'+
+     '<div class="col">'+c('Estilo cliente',T(r.e_cliente))+c('Cantidad cajas',N(r.cajas)?fmt(r.cajas):'')+c('Destino',T(r.destino))+c('Color',T(r.color))+'</div>'+
+     '<div class="col">'+c('Usuario',(L&&L.lineaProducto&&L.lineaProducto.nombre)||'')+c('Auditor',auds)+c('Fecha',fFecha(r.fecha))+c('Cajas revisadas',N(r.lote)?fmt(r.lote):'')+'</div></div>';
   var defs=[],tot=0;
-  if(L&&L.defectos)L.defectos.forEach(function(x){var c=N(x.CANTIDAD);if(c<=0)return;tot+=c;defs.push([U(T(x.CATEGORIA)+(T(x.SUBTIPO)?(' '+T(x.SUBTIPO)):'')),c]);});
+  if(L&&L.defectos)L.defectos.forEach(function(x){var n=N(x.CANTIDAD);if(n<=0)return;tot+=n;defs.push([U(T(x.CATEGORIA)+(T(x.SUBTIPO)?(' '+T(x.SUBTIPO)):'')),n]);});
   else defsDeTexto(r.defectos).forEach(function(d){tot+=d.cantidad;defs.push([d.nombre,d.cantidad]);});
-  h+='<div class="cab" style="grid-template-columns:1fr 1fr 1fr"><div><span>Tamaño muestra:</span><b>'+fmt(r.muestra)+' prendas</b></div><div><span>Total defectos:</span><b>'+fmt(tot)+'</b></div>'+
-     '<div class="res2" style="border:0;margin:0"><span>Aprobado<i>'+(res==='APROBADO'||res==='APROBADO REPROCESADO'||rep?'✓':'')+'</i></span><span>Rechazado<i>'+(res==='RECHAZADO'?'✓':'')+'</i></span></div></div>';
+  h+='<div class="m234"><div><span>Tamaño muestra:</span><b>'+(N(r.muestra)?fmt(r.muestra)+' prendas':'—')+'</b></div><div><span>Total defectos:</span><b>'+fmt(tot)+'</b></div>'+
+     '<div class="res3"><span>Aprobado<i>'+(apr?'✓':'')+'</i></span><span>Rechazado<i>'+(res==='RECHAZADO'?'✓':'')+'</i></span></div></div>';
   if(rep)h+='<div class="otros">Rechazada y aprobada al reprocesar ('+esc(T(r.reprocesada_en).slice(0,10))+').</div>';
-  h+='<h2>Check list</h2>';
+  h+='<div class="tt234">Check list</div>';
   var marc=(L&&L.checklist)||[];
-  if(cat&&cat.length&&marc.length)h+='<div class="ck">'+cat.map(function(c){return '<div><span>'+esc(c.nombre)+'</span><i>'+(marc.indexOf(c.codigo)>=0?'✓':'')+'</i></div>';}).join('')+'</div>';
+  if(cat&&cat.length)h+='<div class="ck">'+cat.map(function(x){return '<div><span>'+esc(x.nombre)+'</span><i>'+(marc.indexOf(x.codigo)>=0?'✓':'')+'</i></div>';}).join('')+'</div>'+(marc.length?'':'<div class="nada">Check list no registrado.</div>');
   else h+='<div class="nada">Sin check list registrado.</div>';
-  var cj=(L&&L.cajasDetalle)||[];
-  if(cj.length){var tc=0;h+='<h2>Detalle por caja</h2><table class="cjs"><thead><tr><th>N° caja</th><th>Color</th><th>Talla</th><th class="n">Cantidad</th><th>A/R</th><th>Comentario</th></tr></thead><tbody>'+
-    cj.map(function(x){tc+=N(x.cantidad);var a=U(x.ar);if(a==='R'&&rep)a='R/A';return '<tr><td>'+esc(x.caja)+'</td><td>'+esc(x.color)+'</td><td>'+esc(x.talla)+'</td><td class="n">'+fmt(x.cantidad)+'</td><td class="ar '+(a==='R'?'no':'ok')+'">'+esc(a)+'</td><td>'+esc(x.comentario||'')+'</td></tr>';}).join('')+
-    '</tbody><tfoot><tr><td colspan="3">Total</td><td class="n">'+fmt(tc)+'</td><td colspan="2"></td></tr></tfoot></table>';}
-  h+='<h2>Defectos encontrados</h2>';
-  h+=defs.length?('<table><thead><tr><th>Defecto</th><th class="n">Prendas</th></tr></thead><tbody>'+defs.map(function(d){return '<tr><td>'+esc(d[0])+'</td><td class="n">'+fmt(d[1])+'</td></tr>';}).join('')+'</tbody></table>'):'<div class="nada">Sin defectos.</div>';
-  if(T(g.OBSERVACION))h+='<h2>Comentario</h2><div style="font-size:13px">'+esc(g.OBSERVACION)+'</div>';
-  h+='<div class="pie">Generado el '+new Date().toLocaleString('es-PE')+' desde Auditorías de Planta · LIVES</div>';
+  var cj=(L&&L.cajasDetalle)||[], tc=0, MIN=8;
+  h+='<table class="fo291 cjs"><colgroup><col style="width:11%"><col style="width:19%"><col style="width:10%"><col style="width:12%"><col style="width:9%"><col></colgroup>'+
+     '<thead><tr><th>N° caja</th><th>Color</th><th>Talla</th><th>Cantidad</th><th>A/R</th><th>Comentario</th></tr></thead><tbody>';
+  cj.forEach(function(x){tc+=N(x.cantidad);var a=U(x.ar);if(a==='R'&&rep)a='R/A';
+    h+='<tr><td>'+esc(x.caja)+'</td><td class="t">'+esc(x.color)+'</td><td>'+esc(x.talla)+'</td><td>'+fmt(x.cantidad)+'</td><td class="ar '+(a==='R'?'no':(a==='R/A'?'rep':'ok'))+'">'+esc(a)+'</td><td class="t">'+esc(x.comentario||'')+'</td></tr>';});
+  if(!cj.length)h+='<tr><td colspan="6" class="t vac">Sin detalle por caja: se registró solo el total de prendas revisadas.</td></tr>';
+  for(var k=Math.max(cj.length,1);k<MIN;k++)h+='<tr class="blk"><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+  h+='</tbody>'+(cj.length?'<tfoot><tr><td colspan="3" class="t">Total</td><td>'+fmt(tc)+'</td><td colspan="2"></td></tr></tfoot>':'')+'</table>';
+  h+='<div class="tt234">Defectos encontrados</div>';
+  h+=defs.length?('<table class="fo291 dfs"><colgroup><col><col style="width:16%"></colgroup><thead><tr><th>Defecto (tipo exacto)</th><th>Prendas</th></tr></thead><tbody>'+defs.map(function(d){return '<tr><td class="t">'+esc(d[0])+'</td><td>'+fmt(d[1])+'</td></tr>';}).join('')+
+     '</tbody><tfoot><tr><td class="t">Total defectos</td><td>'+fmt(tot)+'</td></tr></tfoot></table>'):'<div class="nada">Sin defectos.</div>';
+  if(T(g.OBSERVACION))h+='<div class="tt234">Comentario</div><div class="com234">'+esc(g.OBSERVACION)+'</div>';
+  h+='<div class="pie p234"><span>Generado el '+new Date().toLocaleString('es-PE')+' desde Auditorías de Planta · LIVES</span><b>FO-234</b></div>';
   return h;
 }
 var CAT_CK=null;
@@ -1282,10 +1314,10 @@ function compartirPdf(){
   var osc=document.documentElement.getAttribute('data-tema');
   (window.html2canvas?Promise.resolve():cargarJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'))
   .then(function(){return window.jspdf?null:cargarJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');})
-  .then(function(){if(osc)document.documentElement.removeAttribute('data-tema');return html2canvas($('rbHoja'),{scale:2,backgroundColor:'#ffffff',windowWidth:PDF_ANCHO?1240:900});})
+  .then(function(){if(osc)document.documentElement.removeAttribute('data-tema');return html2canvas($('rbHoja'),{scale:2,backgroundColor:'#ffffff',windowWidth:900});})
   .then(function(cv){
     if(osc)document.documentElement.setAttribute('data-tema',osc);
-    var pdf=new window.jspdf.jsPDF(PDF_ANCHO?'l':'p','mm','a4'),W=PDF_ANCHO?297:210,H=PDF_ANCHO?210:297,M=8,k=Math.min((W-2*M)/cv.width,(H-2*M)/cv.height);
+    var pdf=new window.jspdf.jsPDF('p','mm','a4'),W=210,H=297,M=8,k=Math.min((W-2*M)/cv.width,(H-2*M)/cv.height);
     pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',(W-cv.width*k)/2,M,cv.width*k,cv.height*k);
     var nombre='Auditoria_'+(TIPOS_C[U(r.tipo_auditoria)]||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\W+/g,'_')+'_OP'+String(r.op||'').replace(/\W+/g,'_')+'_'+String(r.fecha||'')+'.pdf';
     var f=new File([pdf.output('blob')],nombre,{type:'application/pdf'});
@@ -1493,9 +1525,9 @@ $('rbInsNo').onclick=function(){$('rbInsV').classList.remove('on');};
 $('rbInsMts').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b)return;$('rbInsV').classList.remove('on');
   if(window.lsVideoInstr)window.lsVideoInstr(b.dataset.v,'Auditorías de Planta · '+b.textContent);});
 $('rbPdfX').onclick=cerrarPdf;$('rbPdfComp').onclick=compartirPdf;
-/* 11/12/2026: la hoja de Líneas / Serv. Inspección (FO 291) se imprime en A4 horizontal, como el papel; el resto en vertical */
+/* 15/12/2026 (Christian): todas las hojas se imprimen en A4 vertical, también el FO 291 */
 function rbPagina(){var st=$('rbPagina');if(!st){st=document.createElement('style');st.id='rbPagina';}document.body.appendChild(st);
-  st.textContent='@media print{@page{size:A4 '+(PDF_ANCHO?'landscape':'portrait')+';margin:'+(PDF_ANCHO?'8mm':'10mm')+'}}';}
+  st.textContent='@media print{@page{size:A4 portrait;margin:'+(PDF_ANCHO?'8mm':'10mm')+'}}';}
 $('rbPdfImp').onclick=function(){rbPagina();document.documentElement.classList.add('rbImprime');window.print();};
 window.addEventListener('afterprint',function(){document.documentElement.classList.remove('rbImprime');});
 $('rbPdfV').addEventListener('click',function(e){if(e.target===this)cerrarPdf();});
