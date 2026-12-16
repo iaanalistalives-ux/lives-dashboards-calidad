@@ -921,7 +921,7 @@ html.lsSubSi .rbPuede{display:inline-flex!important}
 #rbHoja .com234{font-size:13px;border:1px solid #9AA9A4;padding:6px 8px;min-height:34px}
 #rbHoja .pie.p234{display:flex;justify-content:space-between;gap:10px}
 #rbHoja .pie.p234 b{color:#0E3B36;font-size:13px;white-space:nowrap}
-@media screen and (max-width:700px){#rbHoja .cab.c3{grid-template-columns:1fr;gap:4px}#rbHoja .m234{grid-template-columns:1fr 1fr}#rbHoja .res3{grid-column:1/-1;flex-direction:row;justify-content:flex-end;gap:16px}#rbHoja .ck{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-flow:row}}
+@media screen and (max-width:700px){#rbHoja .cab.c3{grid-template-columns:1fr;gap:4px}#rbHoja .m234{grid-template-columns:1fr 1fr}#rbHoja .res3{grid-column:1/-1;flex-direction:row;justify-content:flex-end;gap:16px}#rbHoja .ck{grid-template-columns:1fr 1fr;grid-template-rows:none!important;grid-auto-flow:row}}
 #rbHoja table.cjs td.ar{font-weight:800;text-align:center}#rbHoja table.cjs td.ar.ok{color:#0B5F46}#rbHoja table.cjs td.ar.no{color:#B42318}
 .rbAnu{background:#fff;border-radius:14px;max-width:480px;width:100%;margin-top:8vh;padding:18px}
 .rbAnu h3{margin:0 0 6px;color:#0E3B36}
@@ -1338,7 +1338,7 @@ function hojaFo234(r,L,cat){
   if(rep)h+='<div class="otros">Rechazada y aprobada al reprocesar ('+esc(T(r.reprocesada_en).slice(0,10))+').</div>';
   h+='<div class="tt234">Check list</div>';
   var marc=(L&&L.checklist)||[];
-  if(cat&&cat.length)h+='<div class="ck">'+cat.map(function(x){return '<div><span>'+esc(x.nombre)+'</span><i>'+(marc.indexOf(x.codigo)>=0?'✓':'')+'</i></div>';}).join('')+'</div>'+(marc.length?'':'<div class="nada">Check list no registrado.</div>');
+  if(cat&&cat.length)h+='<div class="ck" style="grid-template-rows:repeat('+Math.ceil(cat.length/4)+',auto)">'+cat.map(function(x){return '<div><span>'+esc(x.nombre)+'</span><i>'+(marc.indexOf(x.codigo)>=0?'✓':'')+'</i></div>';}).join('')+'</div>'+(marc.length?'':'<div class="nada">Check list no registrado.</div>');
   else h+='<div class="nada">Sin check list registrado.</div>';
   var cj=(L&&L.cajasDetalle)||[], tc=0, MIN=8;
   h+='<table class="fo291 cjs"><colgroup><col style="width:11%"><col style="width:19%"><col style="width:10%"><col style="width:12%"><col style="width:9%"><col></colgroup>'+
