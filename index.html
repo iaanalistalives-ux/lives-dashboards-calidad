@@ -1330,7 +1330,7 @@ function hojaFo291(r,filas,defs){
 function hojaFo234(r,L,cat){
   /* 15/12/2026 (Christian): la hoja de Empaque se parece al papel FO-234: cabecera en tres columnas con líneas,
      muestra / total de defectos con las casillas Aprobado y Rechazado, «Check list» de 4 x 4 con casillas,
-     cuadrícula N° caja / Color / Talla / Cantidad / A/R / Comentario, y FO-234 abajo a la derecha. Sin firmas.
+     cuadrícula N° caja / Color / Talla / Cantidad / Ac/Re / Defectos (sin comentario por fila), y FO-234 abajo a la derecha. Sin firmas.
      Se agregan (no están en el papel): OP, color, cajas revisadas y los defectos con su tipo exacto. */
   var g=(L&&L.registro)||{}, res=U(r.resultado), auds=(L&&L.auditores&&L.auditores.length)?L.auditores.join(' + '):T(r.auditor);
   var rep=res==='RECHAZADO'&&T(r.reprocesada_en), apr=res==='APROBADO'||res==='APROBADO REPROCESADO'||rep;
@@ -1353,17 +1353,18 @@ function hojaFo234(r,L,cat){
   /* Rx11 (16/12/2026): cada fila trae sus defectos (columna Defectos). 18/12/2026: Ac/Re de la fila (0/1, 0/2…) y su A/R */
   var cj=(L&&L.cajasDetalle)||[], tc=0, MIN=8;
   function dfF(x){return (x.defectos||[]).map(function(d){return esc(T(d.nombre)||T(d.cod))+' '+fmt(d.cantidad);}).join(' · ');}
-  h+='<table class="fo291 cjs"><colgroup><col style="width:9%"><col style="width:15%"><col style="width:9%"><col style="width:9%"><col style="width:12%"><col style="width:26%"><col></colgroup>'+
-     '<thead><tr><th>N° caja</th><th>Color</th><th>Talla</th><th>Cant.</th><th>Ac/Re</th><th>Defectos</th><th>Comentario</th></tr></thead><tbody>';
+  h+='<table class="fo291 cjs"><colgroup><col style="width:9%"><col style="width:15%"><col style="width:9%"><col style="width:9%"><col style="width:12%"><col></colgroup>'+
+     '<thead><tr><th>N° caja</th><th>Color</th><th>Talla</th><th>Cant.</th><th>Ac/Re</th><th>Defectos</th></tr></thead><tbody>';
   cj.forEach(function(x){tc+=N(x.cantidad);var a=U(x.ar);if(a==='R'&&rep)a='R/A';
-    h+='<tr><td>'+esc(x.caja)+'</td><td class="t">'+esc(x.color)+'</td><td>'+esc(x.talla)+'</td><td>'+fmt(x.cantidad)+'</td><td class="ar '+(a==='R'?'no':(a==='R/A'?'rep':'ok'))+'">'+(T(x.acRe)?(esc(T(x.acRe))+' · '):'')+esc(a)+'</td><td class="t">'+dfF(x)+'</td><td class="t">'+esc(x.comentario||'')+'</td></tr>';});
-  if(!cj.length)h+='<tr><td colspan="7" class="t vac">Sin detalle por caja: se registró solo el total de prendas revisadas.</td></tr>';
-  for(var k=Math.max(cj.length,1);k<MIN;k++)h+='<tr class="blk"><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
-  h+='</tbody>'+(cj.length?'<tfoot><tr><td colspan="3" class="t">Total</td><td>'+fmt(tc)+'</td><td colspan="3"></td></tr></tfoot>':'')+'</table>';
+    h+='<tr><td>'+esc(x.caja)+'</td><td class="t">'+esc(x.color)+'</td><td>'+esc(x.talla)+'</td><td>'+fmt(x.cantidad)+'</td><td class="ar '+(a==='R'?'no':(a==='R/A'?'rep':'ok'))+'">'+(T(x.acRe)?(esc(T(x.acRe))+' · '):'')+esc(a)+'</td><td class="t">'+dfF(x)+'</td></tr>';});
+  if(!cj.length)h+='<tr><td colspan="6" class="t vac">Sin detalle por caja: se registró solo el total de prendas revisadas.</td></tr>';
+  for(var k=Math.max(cj.length,1);k<MIN;k++)h+='<tr class="blk"><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+  h+='</tbody>'+(cj.length?'<tfoot><tr><td colspan="3" class="t">Total</td><td>'+fmt(tc)+'</td><td colspan="2"></td></tr></tfoot>':'')+'</table>';
   h+='<div class="tt234">Defectos encontrados</div>';
   h+=defs.length?('<table class="fo291 dfs"><colgroup><col><col style="width:16%"></colgroup><thead><tr><th>Defecto (tipo exacto)</th><th>Prendas</th></tr></thead><tbody>'+defs.map(function(d){return '<tr><td class="t">'+esc(d[0])+'</td><td>'+fmt(d[1])+'</td></tr>';}).join('')+
      '</tbody><tfoot><tr><td class="t">Total defectos</td><td>'+fmt(tot)+'</td></tr></tfoot></table>'):'<div class="nada">Sin defectos.</div>';
-  if(T(g.OBSERVACION))h+='<div class="tt234">Comentario</div><div class="com234">'+esc(g.OBSERVACION)+'</div>';
+  /* 18/12/2026 (Christian): sin comentario por fila de caja; el comentario va solo en su casilla al final */
+  h+='<div class="tt234">Comentario</div><div class="com234">'+(T(g.OBSERVACION)?esc(g.OBSERVACION):'&nbsp;')+'</div>';
   h+='<div class="pie p234"><span>Generado el '+new Date().toLocaleString('es-PE')+' desde Auditorías de Planta · LIVES</span><b>FO-234</b></div>';
   return h;
 }
@@ -1588,7 +1589,7 @@ function verDetalle(r){
             '<table><thead><tr><th>Talla</th><th class="n">Cant.</th><th>A/R</th><th>Defectos</th></tr></thead><tbody>'+
             g.f.map(function(x){var a=U(x.ar);return '<tr'+(a==='R'?' class="R"':'')+'><td><b>'+esc(x.talla||'—')+'</b></td><td class="n">'+fmt(x.cantidad)+'</td><td class="arT">'+esc(a||'—')+'</td><td>'+
               ((x.defectos||[]).length?(x.defectos||[]).map(function(d){return esc(T(d.nombre)||T(d.cod))+' <b>'+fmt(d.cantidad)+'</b>';}).join('<br>'):'<span class="sec">—</span>')+
-              (T(x.comentario)?'<span class="sec">'+esc(x.comentario)+'</span>':'')+'</td></tr>';}).join('')+'</tbody></table></div>';}).join('');
+              '</td></tr>';}).join('')+'</tbody></table></div>';}).join('');
       }
     }else{
       var cj=cjAll.filter(function(x){return T(x.comentario)||U(x.ar)==='R'||(x.defectos||[]).length;});
