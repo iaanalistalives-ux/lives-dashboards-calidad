@@ -753,9 +753,6 @@ table.rbT{border-collapse:collapse;width:100%;font-size:13.5px}
 .rbT tbody tr:nth-child(even){background:#FAFCFB}
 .rbT tbody tr:hover{background:#EEF6F2}
 .rbT tbody tr.sel{background:#D7EDE4!important;box-shadow:inset 4px 0 0 #0F7A5A}
-.rbT tr.rbBlq td:first-child{position:relative;padding-left:24px}
-.rbT tr.rbBlq td:first-child:before{content:'▸';position:absolute;left:8px;top:7px;color:#0F7A5A;font-weight:700}
-.rbT tr.rbBlq.abierto td:first-child:before{content:'▾'}
 .rbT tr.rbBlq td{font-weight:600}
 .rbT tr.rbHijo{background:#F6FAF8!important}
 .rbT tr.rbHijo td{font-size:12.8px;color:#33413D}
@@ -769,6 +766,11 @@ html[data-tema="oscuro"] .rbCard .rbHijos .rbCard{background:#0E2420;border-colo
 /* 11/12/2026 (Christian): la columna Detalle abre los defectos y comentarios de la auditoría en una ventana, en vez de mostrarlos de corrido */
 .rbT .rbDetBtn{min-height:30px;padding:3px 12px;font-size:12.5px}
 #rbDetV .rbAnu{max-width:600px}
+/* 18/12/2026 (Christian): el bloque de Líneas / Serv. Inspección ya no se abre dentro de la tabla; su «Detalle» abre sus OP-color en esta ventana */
+#rbDetV.blq .rbAnu{max-width:1040px}
+#rbDetB .blqT td{white-space:nowrap}#rbDetB .blqT td.ac .acs{display:flex;gap:4px;justify-content:flex-end;flex-wrap:nowrap}#rbDetB .blqT td.ac .rbB{min-height:28px;padding:2px 10px;font-size:12.5px}
+#rbDetB .blqT td small{display:block;color:#5F726C;font-size:11.5px;white-space:normal}
+#rbDetB .blqR{font-size:13px;color:#5F726C;margin-bottom:6px}
 /* 18/12/2026: Detalle de Empaque por caja y color */
 #rbDetB .cjRes{font-size:13px;color:#5F726C;margin-bottom:6px}
 #rbDetB .cjG{border:1px solid #DCE5E2;border-radius:10px;padding:8px 10px 4px;margin-bottom:8px}
@@ -962,7 +964,7 @@ html.lsSubSi .rbPuede{display:inline-flex!important}
   html.rbImprime #rbHoja,html.rbImprime #rbHoja *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
-<script>window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"ALI-VER":"#aud_lineas","AEM-VER":"#aud_empaque","AIN-VER":"#aud_inspeccion","ACL-VER":"#aud_cliente","RAU-PDF":".rbPdfBtn,.rbDetBtn","RAU-XLS":"#lsXlsBtn","RAU-INS":".rbInsBtn","RAU-REG":"#rbReg,#rbFab","RAU-MOD":"#rbMod,#rbCards [data-a=\"mod\"]","RAU-ANU":"#rbAnu,#rbCards [data-a=\"anu\"]","RAU-DSH":"#rbDash,#rbDashCel","RAU-REP":".rbRepBtn","RAU-BAN":".rbBanBtn"}};</script>
+<script>window.LS_BOT={pagina:'',llave:'sb_publishable_1g-n6UT70EUlNAo8Lyc04w_jKR4LpXZ',botones:{"ALI-VER":"#aud_lineas","AEM-VER":"#aud_empaque","AIN-VER":"#aud_inspeccion","ACL-VER":"#aud_cliente","RAU-PDF":".rbPdfBtn,.rbDetBtn","RAU-XLS":"#lsXlsBtn","RAU-INS":".rbInsBtn","RAU-REG":"#rbReg,#rbFab","RAU-MOD":"#rbMod,#rbCards [data-a=\"mod\"],#rbDetB [data-a=\"mod\"]","RAU-ANU":"#rbAnu,#rbCards [data-a=\"anu\"],#rbDetB [data-a=\"anu\"]","RAU-DSH":"#rbDash,#rbDashCel","RAU-REP":".rbRepBtn","RAU-BAN":".rbBanBtn"}};</script>
 <script>(function(){
 'use strict';
 /* Cada pestaña abre el dashboard de siempre, sin cambios; queda abierto al cambiar, con sus filtros. */
@@ -1033,7 +1035,7 @@ var k=location.hash.slice(1);if(T[k])window.audAbrirDash(k);
   <div class="pie2"><button type="button" class="rbB sec" id="rbRepNo">Cerrar</button><button type="button" class="rbB sec" id="rbRepQuitar" style="display:none">Quitar la marca</button><button type="button" class="rbB" id="rbRepSi">Guardar</button></div></div></div>
 <div class="rbModal" id="rbDetV" role="dialog" aria-modal="true" aria-label="Detalle de la auditoría"><div class="rbAnu">
   <h3 id="rbDetT">Detalle de la auditoría</h3><p id="rbDetQ"></p><div id="rbDetB"></div>
-  <div class="pie2"><button type="button" class="rbB sec" id="rbDetX">✕ Cerrar</button></div>
+  <div class="pie2"><button type="button" class="rbB sec" id="rbDetVol" style="display:none">← Volver al bloque</button><button type="button" class="rbB sec" id="rbDetX">✕ Cerrar</button></div>
 </div></div>
 <div class="rbModal" id="rbAnuV" role="dialog" aria-modal="true" aria-label="Anular auditoría"><div class="rbAnu">
   <h3>Anular esta auditoría</h3><p id="rbAnuQue"></p>
@@ -1151,7 +1153,7 @@ function lineaInsp(r){return [T(r.linea),T(r.inspector)].filter(Boolean).join(' 
 /* 15/12/2026 (Christian): Líneas y Serv. Inspección se ven por BLOQUE = misma inspectora, día, tipo y línea.
    Resultado del bloque: sin rechazos «Aprobado»; con rechazos sin reprocesar «Rechazado · % (k de n)» (k = OP-color
    rechazadas que faltan reprocesar, n = OP-color del bloque); con todos reprocesados «100% reprocesado». */
-var BL=[], ABIERTOS={}, SELB=-1;
+var BL=[], SELB=-1;
 function esBloqueTipo(r){var t=U(r.tipo_auditoria);return t==='LINEAS'||t==='SERVINSP';}
 function claveB(r){return [U(r.tipo_auditoria),T(r.fecha).slice(0,10),U(r.inspector),U(r.linea)].join('|');}
 function armarBloques(){
@@ -1171,19 +1173,13 @@ function pillB(b){var c=cuentaB(b);
   var pc=Math.round(c.pend*100/c.n);
   return '<span class="rbPill no" title="'+(c.rech-c.pend)+' de '+c.rech+' rechazo(s) ya reprocesados">Rechazado · '+pc+'% ('+c.pend+' de '+c.n+')</span>';}
 function txtVarios(o,nom){return o.length<=1?esc(o[0]||''):('<span class="rbCnt">'+o.length+' '+nom+'</span>');}
-function filaHijo(r,i){
-  return '<tr class="rbHijo" data-i="'+i+'"><td>↳</td><td></td><td>'+esc(r.op||'—')+'</td><td>'+esc(r.cliente||'')+'</td><td>'+esc(r.grupo||'')+'</td>'+
-    '<td>'+esc(r.estilo||'')+(r.e_cliente?'<small>'+esc(r.e_cliente)+'</small>':'')+'</td><td>'+esc(r.color||'')+'</td>'+
-    '<td class="n">'+fmt(r.lote)+'</td><td class="n">'+fmt(r.muestra)+'</td><td class="n">'+fmt(r.obs)+'</td><td>'+esc(quien(r))+'</td><td></td><td>'+pillR(r)+'</td><td class="def">'+((esVivo(r)||T(r.defectos))?'<button type="button" class="rbB sec rbDetBtn" data-a="det">Detalle</button>':'<span style="color:#9AA9A4">—</span>')+'</td></tr>';
-}
 function filaBloque(b,j){
   var r=R[b.filas[0]], ops=unicos(b,function(x){return x.op;});
-  return '<tr class="rbBlq'+(ABIERTOS[b.clave]?' abierto':'')+'" data-b="'+j+'"><td>'+esc(fFecha(r.fecha))+'</td><td>'+esc(TIPOS_C[U(r.tipo_auditoria)]||r.tipo_auditoria)+'</td>'+
+  return '<tr class="rbBlq" data-b="'+j+'"><td>'+esc(fFecha(r.fecha))+'</td><td>'+esc(TIPOS_C[U(r.tipo_auditoria)]||r.tipo_auditoria)+'</td>'+
     '<td>'+txtVarios(ops,'OP')+'</td><td>'+txtVarios(unicos(b,function(x){return x.cliente;}),'clientes')+'</td><td>'+txtVarios(unicos(b,function(x){return x.grupo;}),'grupos')+'</td>'+
     '<td>'+txtVarios(unicos(b,function(x){return x.estilo;}),'estilos')+'</td><td><span class="rbCnt">'+b.filas.length+' OP-color</span></td>'+
     '<td class="n">'+fmt(suma(b,'lote'))+'</td><td class="n">'+fmt(suma(b,'muestra'))+'</td><td class="n">'+fmt(suma(b,'obs'))+'</td>'+
-    '<td>'+esc(unicos(b,quien).join(' + '))+'</td><td>'+esc(lineaInsp(r))+'</td><td>'+pillB(b)+'</td><td class="def"><span style="color:#4E6B78">'+(ABIERTOS[b.clave]?'Ocultar':'Ver '+b.filas.length)+'</span></td></tr>'+
-    (ABIERTOS[b.clave]?b.filas.map(function(i){return filaHijo(R[i],i);}).join(''):'');
+    '<td>'+txtVarios(unicos(b,quien),'auditoras')+'</td><td>'+esc(lineaInsp(r))+'</td><td>'+pillB(b)+'</td><td class="def"><button type="button" class="rbB sec rbDetBtn" data-a="detb">Detalle</button></td></tr>';
 }
 function filaSola(r,i){
   return '<tr data-i="'+i+'"><td>'+esc(fFecha(r.fecha))+'</td><td>'+esc(TIPOS_C[U(r.tipo_auditoria)]||r.tipo_auditoria)+'</td><td>'+esc(r.op||'—')+'</td><td>'+esc(r.cliente||'')+'</td><td>'+esc(r.grupo||'')+'</td>'+
@@ -1231,7 +1227,7 @@ function elegir(i){
 /* bloque elegido: Ver PDF y Reprocesar van por bloque; Modificar y Anular piden elegir una OP-color dentro */
 function elegirB(j){
   SELB=j;SEL=BL[j].filas[0];marcarSel();botones();
-  var tip='Abre el bloque y elige una OP-color para modificar o anular.';$('rbMod').title=tip;$('rbAnu').title=tip;
+  var tip='Usa «Detalle» del bloque para modificar o anular una OP-color.';$('rbMod').title=tip;$('rbAnu').title=tip;
 }
 
 /* ---------- registrar / modificar: ventana con el formulario ---------- */
@@ -1555,12 +1551,36 @@ $('rbAplic').addEventListener('click',function(e){var b=e.target.closest('[data-
 $('rbFilBtn').onclick=function(){$('rbFil').classList.toggle('rbAbierto');};
 $('rbEstado').addEventListener('click',function(e){if(e.target.id==='rbReint')cargar();});
 $('rbBody').addEventListener('click',function(e){var tb=e.target.closest('tr[data-b]');
-  if(tb){var j=+tb.dataset.b,b=BL[j];ABIERTOS[b.clave]=!ABIERTOS[b.clave];SELB=j;SEL=b.filas[0];pintar();elegirB(j);return;}
+  if(tb){var j=+tb.dataset.b;elegirB(j);if(e.target.closest('[data-a="detb"]'))verBloque(j);return;}
   var tr=e.target.closest('tr[data-i]');if(!tr)return;elegir(+tr.dataset.i);if(e.target.closest('[data-a="det"]'))verDetalle(R[+tr.dataset.i]);});
 /* 11/12/2026: ventana «Detalle»: defectos (con su sección), comentarios de la auditoría y de las cajas, y motivo del reproceso */
-var DET_ROW=null;
+var DET_ROW=null, DET_BLQ=-1;
+/* 18/12/2026 (Christian): «Detalle» de un bloque de Líneas / Serv. Inspección: sus OP-color en una ventana, cada una con
+   Defectos, Modificar y Anular, para que la tabla no crezca con filas abiertas. */
+function verBloque(j){
+  var b=BL[j];if(!b||b.solo)return;var r0=R[b.filas[0]];DET_ROW=null;DET_BLQ=j;
+  $('rbDetV').classList.add('blq');$('rbDetVol').style.display='none';
+  $('rbDetT').textContent=(TIPOS[U(r0.tipo_auditoria)]||r0.tipo_auditoria)+' · '+fFecha(r0.fecha);
+  $('rbDetQ').innerHTML=esc([lineaInsp(r0),unicos(b,quien).join(' + ')].filter(Boolean).join(' · '))+' '+pillB(b);
+  $('rbDetB').innerHTML='<div class="blqR">'+b.filas.length+' OP-color · Lote '+fmt(suma(b,'lote'))+' · Muestra '+fmt(suma(b,'muestra'))+' · Defectos '+fmt(suma(b,'obs'))+'</div>'+
+    '<table class="blqT"><thead><tr><th>OP</th><th>Cliente</th><th>Grupo</th><th>Estilo</th><th>Color</th><th class="n">Lote</th><th class="n">Muestra</th><th class="n">Def.</th><th>Resultado</th><th></th></tr></thead><tbody>'+
+    b.filas.map(function(i){var r=R[i],v=esVivo(r);
+      return '<tr data-i="'+i+'"><td><b>'+esc(r.op||'—')+'</b></td><td>'+esc(r.cliente||'')+'</td><td>'+esc(r.grupo||'')+'</td><td>'+esc(r.estilo||'')+(r.e_cliente?'<small>'+esc(r.e_cliente)+'</small>':'')+'</td><td>'+esc(r.color||'')+'</td>'+
+        '<td class="n">'+fmt(r.lote)+'</td><td class="n">'+fmt(r.muestra)+'</td><td class="n">'+fmt(r.obs)+'</td><td>'+pillR(r)+'</td><td class="ac"><div class="acs">'+
+        ((v||T(r.defectos))?'<button type="button" class="rbB sec rbDetBtn" data-a="det">Defectos</button>':'')+
+        (v?'<button type="button" class="rbB sec rbPuede" data-a="mod">Modificar</button><button type="button" class="rbB rojo rbPuede" data-a="anu">Anular</button>':'')+'</div></td></tr>';}).join('')+
+    '</tbody></table>';
+  $('rbDetV').classList.add('on');
+}
+function cerrarDet(){$('rbDetV').classList.remove('on','blq');DET_ROW=null;DET_BLQ=-1;}
+$('rbDetB').addEventListener('click',function(e){var a=e.target.closest('[data-a]'),tr=e.target.closest('tr[data-i]');if(!a||!tr||DET_BLQ<0)return;
+  var r=R[+tr.dataset.i];
+  if(a.dataset.a==='det'){var j=DET_BLQ;verDetalle(r);DET_BLQ=j;$('rbDetVol').style.display='';}
+  else if(a.dataset.a==='mod'){cerrarDet();abrirReg(r.id_auditoria);}
+  else if(a.dataset.a==='anu'){cerrarDet();abrirAnular(r);}});
+$('rbDetVol').onclick=function(){verBloque(DET_BLQ);};
 function verDetalle(r){
-  if(!r)return;DET_ROW=r;
+  if(!r)return;DET_ROW=r;DET_BLQ=-1;$('rbDetV').classList.remove('blq');$('rbDetVol').style.display='none';
   $('rbDetT').textContent=(TIPOS[U(r.tipo_auditoria)]||r.tipo_auditoria||'Auditoría')+' · OP '+(r.op||'—');
   $('rbDetQ').textContent=[fFecha(r.fecha),T(r.estilo),T(r.color),quien(r)].filter(Boolean).join(' · ');
   $('rbDetB').innerHTML='<div class="nada">Cargando…</div>';$('rbDetV').classList.add('on');
@@ -1602,8 +1622,8 @@ function verDetalle(r){
     $('rbDetB').innerHTML=h;
   });
 }
-$('rbDetX').onclick=function(){$('rbDetV').classList.remove('on');DET_ROW=null;};
-$('rbDetV').addEventListener('click',function(e){if(e.target===this){this.classList.remove('on');DET_ROW=null;}});
+$('rbDetX').onclick=cerrarDet;
+$('rbDetV').addEventListener('click',function(e){if(e.target===this)cerrarDet();});
 $('rbBody').addEventListener('dblclick',function(e){var tb=e.target.closest('tr[data-b]');if(tb){verPdf(R[BL[+tb.dataset.b].filas[0]]);return;}var tr=e.target.closest('tr[data-i]');if(tr)verPdf(R[+tr.dataset.i]);});
 $('rbCards').addEventListener('click',function(e){
   var c=e.target.closest('.rbCard');if(!c)return;var r=R[+c.dataset.i],b=e.target.closest('[data-a]');if(b&&b.closest('.rbCard')!==c)return;
