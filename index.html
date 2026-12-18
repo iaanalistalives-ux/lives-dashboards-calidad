@@ -1340,13 +1340,13 @@ function hojaFo234(r,L,cat){
   var marc=(L&&L.checklist)||[];
   if(cat&&cat.length)h+='<div class="ck" style="grid-template-rows:repeat('+Math.ceil(cat.length/4)+',auto)">'+cat.map(function(x){return '<div><span>'+esc(x.nombre)+'</span><i>'+(marc.indexOf(x.codigo)>=0?'✓':'')+'</i></div>';}).join('')+'</div>'+(marc.length?'':'<div class="nada">Check list no registrado.</div>');
   else h+='<div class="nada">Sin check list registrado.</div>';
-  /* Rx11 (16/12/2026): cada fila trae sus defectos (columna Defectos) */
+  /* Rx11 (16/12/2026): cada fila trae sus defectos (columna Defectos). 18/12/2026: Ac/Re de la fila (0/1, 0/2…) y su A/R */
   var cj=(L&&L.cajasDetalle)||[], tc=0, MIN=8;
   function dfF(x){return (x.defectos||[]).map(function(d){return esc(T(d.nombre)||T(d.cod))+' '+fmt(d.cantidad);}).join(' · ');}
-  h+='<table class="fo291 cjs"><colgroup><col style="width:9%"><col style="width:15%"><col style="width:9%"><col style="width:9%"><col style="width:8%"><col style="width:30%"><col></colgroup>'+
-     '<thead><tr><th>N° caja</th><th>Color</th><th>Talla</th><th>Cant.</th><th>A/R</th><th>Defectos</th><th>Comentario</th></tr></thead><tbody>';
+  h+='<table class="fo291 cjs"><colgroup><col style="width:9%"><col style="width:15%"><col style="width:9%"><col style="width:9%"><col style="width:12%"><col style="width:26%"><col></colgroup>'+
+     '<thead><tr><th>N° caja</th><th>Color</th><th>Talla</th><th>Cant.</th><th>Ac/Re</th><th>Defectos</th><th>Comentario</th></tr></thead><tbody>';
   cj.forEach(function(x){tc+=N(x.cantidad);var a=U(x.ar);if(a==='R'&&rep)a='R/A';
-    h+='<tr><td>'+esc(x.caja)+'</td><td class="t">'+esc(x.color)+'</td><td>'+esc(x.talla)+'</td><td>'+fmt(x.cantidad)+'</td><td class="ar '+(a==='R'?'no':(a==='R/A'?'rep':'ok'))+'">'+esc(a)+'</td><td class="t">'+dfF(x)+'</td><td class="t">'+esc(x.comentario||'')+'</td></tr>';});
+    h+='<tr><td>'+esc(x.caja)+'</td><td class="t">'+esc(x.color)+'</td><td>'+esc(x.talla)+'</td><td>'+fmt(x.cantidad)+'</td><td class="ar '+(a==='R'?'no':(a==='R/A'?'rep':'ok'))+'">'+(T(x.acRe)?(esc(T(x.acRe))+' · '):'')+esc(a)+'</td><td class="t">'+dfF(x)+'</td><td class="t">'+esc(x.comentario||'')+'</td></tr>';});
   if(!cj.length)h+='<tr><td colspan="7" class="t vac">Sin detalle por caja: se registró solo el total de prendas revisadas.</td></tr>';
   for(var k=Math.max(cj.length,1);k<MIN;k++)h+='<tr class="blk"><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
   h+='</tbody>'+(cj.length?'<tfoot><tr><td colspan="3" class="t">Total</td><td>'+fmt(tc)+'</td><td colspan="3"></td></tr></tfoot>':'')+'</table>';
@@ -1562,8 +1562,8 @@ function verDetalle(r){
       defs.map(function(d){return '<tr><td>'+esc(d.n)+(d.sec?'<span class="sec">'+esc(d.sec)+'</span>':'')+(d.nota?'<span class="sec">'+esc(d.nota)+'</span>':'')+'</td><td class="n">'+fmt(d.c)+'</td></tr>';}).join('')+
       '</tbody>'+(defs.length>1?'<tfoot><tr><td>Total</td><td class="n">'+fmt(tot)+'</td></tr></tfoot>':'')+'</table>'):'<div class="nada">Sin defectos.</div>');
     var cj=((L&&L.cajasDetalle)||[]).filter(function(x){return T(x.comentario)||U(x.ar)==='R'||(x.defectos||[]).length;});
-    if(cj.length)h+='<h4>Cajas con rechazo, defectos o comentario</h4><table><thead><tr><th>Caja</th><th>Talla</th><th class="n">Cant.</th><th>A/R</th><th>Defectos</th><th>Comentario</th></tr></thead><tbody>'+
-      cj.map(function(x){return '<tr><td>'+esc(x.caja)+'</td><td>'+esc(x.talla)+'</td><td class="n">'+fmt(x.cantidad)+'</td><td>'+esc(U(x.ar))+'</td><td>'+(x.defectos||[]).map(function(d){return esc(T(d.nombre)||T(d.cod))+' '+fmt(d.cantidad);}).join(' · ')+'</td><td>'+esc(x.comentario||'')+'</td></tr>';}).join('')+'</tbody></table>';
+    if(cj.length)h+='<h4>Cajas con rechazo, defectos o comentario</h4><table><thead><tr><th>Caja</th><th>Talla</th><th class="n">Cant.</th><th>Ac/Re</th><th>Defectos</th><th>Comentario</th></tr></thead><tbody>'+
+      cj.map(function(x){return '<tr><td>'+esc(x.caja)+'</td><td>'+esc(x.talla)+'</td><td class="n">'+fmt(x.cantidad)+'</td><td>'+(T(x.acRe)?(esc(T(x.acRe))+' · '):'')+esc(U(x.ar))+'</td><td>'+(x.defectos||[]).map(function(d){return esc(T(d.nombre)||T(d.cod))+' '+fmt(d.cantidad);}).join(' · ')+'</td><td>'+esc(x.comentario||'')+'</td></tr>';}).join('')+'</tbody></table>';
     if(T(g.MOTIVO_REPROCESO))h+='<h4>Motivo del reproceso</h4><div class="com">'+esc(g.MOTIVO_REPROCESO)+'</div>';
     if(L)h+='<h4>Comentarios</h4>'+(T(g.OBSERVACION)?'<div class="com">'+esc(g.OBSERVACION)+'</div>':'<div class="nada">Sin comentarios.</div>');
     $('rbDetB').innerHTML=h;
