@@ -767,8 +767,9 @@ html[data-tema="oscuro"] .rbCard .rbHijos .rbCard{background:#0E2420;border-colo
 .rbT .rbDetBtn{min-height:30px;padding:3px 12px;font-size:12.5px}
 #rbDetV .rbAnu{max-width:600px}
 /* 18/12/2026 (Christian): el bloque de Líneas / Serv. Inspección ya no se abre dentro de la tabla; su «Detalle» abre sus OP-color en esta ventana */
-#rbDetV.blq .rbAnu{max-width:1040px}
+#rbDetV.blq .rbAnu{max-width:1120px}
 #rbDetB .blqT td{white-space:nowrap}#rbDetB .blqT td.ac .acs{display:flex;gap:4px;justify-content:flex-end;flex-wrap:nowrap}#rbDetB .blqT td.ac .rbB{min-height:28px;padding:2px 10px;font-size:12.5px}
+#rbDetB .blqT .rep1T{align-self:center;font-size:13px;font-weight:700;color:#8A4B08}#rbDetB .blqT .rep1T.err{color:#B42318;white-space:normal}
 #rbDetB .blqT td small{display:block;color:#5F726C;font-size:11.5px;white-space:normal}
 #rbDetB .blqR{font-size:13px;color:#5F726C;margin-bottom:6px}
 /* 18/12/2026: Detalle de Empaque por caja y color */
@@ -1568,14 +1569,37 @@ function verBloque(j){
       return '<tr data-i="'+i+'"><td><b>'+esc(r.op||'—')+'</b></td><td>'+esc(r.cliente||'')+'</td><td>'+esc(r.grupo||'')+'</td><td>'+esc(r.estilo||'')+(r.e_cliente?'<small>'+esc(r.e_cliente)+'</small>':'')+'</td><td>'+esc(r.color||'')+'</td>'+
         '<td class="n">'+fmt(r.lote)+'</td><td class="n">'+fmt(r.muestra)+'</td><td class="n">'+fmt(r.obs)+'</td><td>'+pillR(r)+'</td><td class="ac"><div class="acs">'+
         ((v||T(r.defectos))?'<button type="button" class="rbB sec rbDetBtn" data-a="det">Defectos</button>':'')+
+        (esPend(r)?'<button type="button" class="rbB rbPuede rbRepBtn" data-a="rep1">Reprocesar</button>':'')+
         (v?'<button type="button" class="rbB sec rbPuede" data-a="mod">Modificar</button><button type="button" class="rbB rojo rbPuede" data-a="anu">Anular</button>':'')+'</div></td></tr>';}).join('')+
     '</tbody></table>';
   $('rbDetV').classList.add('on');
+}
+/* 22/12/2026 (Christian): «Reprocesar» en cada OP-color rechazada del bloque: con un «Sí» pasa a Aprobado reprocesado (R/A).
+   Misma función y mismo interruptor (RAU-REP) que el Reprocesar de la barra; el rechazo y sus defectos no se borran. */
+function esPend(r){return U(r.resultado)==='RECHAZADO'&&!esAR(r);}
+function rep1(tr,r){
+  var c=tr.querySelector('.acs');
+  c.innerHTML='<span class="rep1T">¿Pasa a Aprobado reprocesado?</span><button type="button" class="rbB rbPuede rbRepBtn" data-a="rep1si">Sí, reprocesado</button><button type="button" class="rbB sec" data-a="rep1no">No</button>';
+}
+function rep1Si(tr,r){
+  var c=tr.querySelector('.acs'),j=DET_BLQ;c.innerHTML='<span class="rep1T">Guardando…</span>';
+  rpc('registro_reprocesar_directo',{p_id:r.id_auditoria,p_accion:'marcar',p_usuario:yo(),p_ids:[r.id_auditoria]}).then(function(x){
+    if(!x||!x.ok)throw new Error((x&&x.error)||'No se pudo guardar.');
+    var y=(x.filas||[]).filter(function(f){return f.id===r.id_auditoria;})[0];
+    if(!y||!T(y.reprocesada_en))throw new Error('La base no confirmó el cambio.');
+    r.resultado='APROBADO REPROCESADO';r.reprocesada_en=y.reprocesada_en;r.reprocesada_por=y.reprocesada_por;r.n_rechazos=y.rechazos;
+    if(window.audLimpiarDash)window.audLimpiarDash();
+    pintar();aviso('OP '+T(r.op)+' · '+T(r.color)+': aprobado reprocesado.');
+    if(DET_BLQ===j&&BL[j]&&$('rbDetV').classList.contains('on')&&!DET_ROW)verBloque(j);
+  }).catch(function(e){c.innerHTML='<span class="rep1T err">'+esc(e.message)+'</span><button type="button" class="rbB sec" data-a="rep1no">Volver</button>';});
 }
 function cerrarDet(){$('rbDetV').classList.remove('on','blq');DET_ROW=null;DET_BLQ=-1;}
 $('rbDetB').addEventListener('click',function(e){var a=e.target.closest('[data-a]'),tr=e.target.closest('tr[data-i]');if(!a||!tr||DET_BLQ<0)return;
   var r=R[+tr.dataset.i];
   if(a.dataset.a==='det'){var j=DET_BLQ;verDetalle(r);DET_BLQ=j;$('rbDetVol').style.display='';}
+  else if(a.dataset.a==='rep1')rep1(tr,r);
+  else if(a.dataset.a==='rep1si')rep1Si(tr,r);
+  else if(a.dataset.a==='rep1no')verBloque(DET_BLQ);
   else if(a.dataset.a==='mod'){cerrarDet();abrirReg(r.id_auditoria);}
   else if(a.dataset.a==='anu'){cerrarDet();abrirAnular(r);}});
 $('rbDetVol').onclick=function(){verBloque(DET_BLQ);};
