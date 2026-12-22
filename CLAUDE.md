@@ -80,3 +80,4 @@ Bloque `lives-botones` (id `lsBotJs`) en `cliente/dashboard-cliente.html`, `fina
 
 ## Reprocesar dentro del «Detalle» del bloque (22/12/2026, pedido de Christian para Athina; publicado el 22/12/2026)
 En Líneas y Serv. Inspección cada OP-color rechazada sin reprocesar lleva «Reprocesar»; con «Sí, reprocesado» pasa a Aprobado reprocesado (R/A) con `registro_reprocesar_directo` (`marcar`, solo ese id). El rechazo y sus defectos se conservan. Mismo interruptor RAU-REP (clase `.rbRepBtn`). Para «rechazado otra vez» o volver a R: Reprocesar de la barra o Modificar.
+En el celular, el mismo botón va en la tarjeta de cada OP-color rechazada (al abrirla dentro del bloque). RAU-REP y RAU-BAN apagados esconden sus botones de verdad (selector `html body .rbPuede…`).

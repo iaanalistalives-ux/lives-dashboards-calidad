@@ -769,6 +769,7 @@ html[data-tema="oscuro"] .rbCard .rbHijos .rbCard{background:#0E2420;border-colo
 /* 18/12/2026 (Christian): el bloque de Líneas / Serv. Inspección ya no se abre dentro de la tabla; su «Detalle» abre sus OP-color en esta ventana */
 #rbDetV.blq .rbAnu{max-width:1120px}
 #rbDetB .blqT td{white-space:nowrap}#rbDetB .blqT td.ac .acs{display:flex;gap:4px;justify-content:flex-end;flex-wrap:nowrap}#rbDetB .blqT td.ac .rbB{min-height:28px;padding:2px 10px;font-size:12.5px}
+#rbCards .rep1T{flex:1 1 100%;font-size:14px;font-weight:700;color:#8A4B08}#rbCards .rep1T.err{color:#B42318}
 #rbDetB .blqT .rep1T{align-self:center;font-size:13px;font-weight:700;color:#8A4B08}#rbDetB .blqT .rep1T.err{color:#B42318;white-space:normal}
 #rbDetB .blqT td small{display:block;color:#5F726C;font-size:11.5px;white-space:normal}
 #rbDetB .blqR{font-size:13px;color:#5F726C;margin-bottom:6px}
@@ -1193,7 +1194,7 @@ function cardSola(r,i){
       '<div class="c2">👤 '+esc(quien(r))+'</div><div class="c3">OP '+esc(r.op||'—')+' · '+esc(r.grupo||'')+' · '+esc(r.cliente||'')+'</div><div class="c3">'+esc(r.estilo||'')+' · '+esc(r.color||'')+'</div>'+
       '<div class="c4"><span>'+(e?'Cajas':'Lote')+' <b>'+fmt(r.lote)+'</b></span><span>'+(e?'Prendas':'Muestra')+' <b>'+fmt(r.muestra)+'</b></span><span>Defectos <b>'+fmt(r.obs)+'</b></span></div>'+
       '<div class="mas"><dl>'+(r.po?'<dt>PO</dt><dd>'+esc(r.po)+'</dd>':'')+(r.destino?'<dt>Destino</dt><dd>'+esc(r.destino)+'</dd>':'')+(lineaInsp(r)?'<dt>Línea · Inspectora</dt><dd>'+esc(lineaInsp(r))+'</dd>':'')+(r.defectos?'<dt>Defectos</dt><dd>'+esc(r.defectos)+'</dd>':'')+'</dl>'+
-      '<div class="bts"><button type="button" class="rbB rbPdfBtn" data-a="pdf">Ver PDF</button>'+(esVivo(r)?'<button type="button" class="rbB rbPuede" data-a="mod">Modificar</button><button type="button" class="rbB rojo rbPuede" data-a="anu">Anular</button>':'')+(puedeRep(r)&&!esBloqueTipo(r)?'<button type="button" class="rbB rbPuede rbRepBtn" data-a="rep">Reprocesar</button>':'')+'</div></div></div>';
+      '<div class="bts"><button type="button" class="rbB rbPdfBtn" data-a="pdf">Ver PDF</button>'+(esVivo(r)?'<button type="button" class="rbB rbPuede" data-a="mod">Modificar</button><button type="button" class="rbB rojo rbPuede" data-a="anu">Anular</button>':'')+(puedeRep(r)&&!esBloqueTipo(r)?'<button type="button" class="rbB rbPuede rbRepBtn" data-a="rep">Reprocesar</button>':'')+(esBloqueTipo(r)&&esPend(r)?'<button type="button" class="rbB rbPuede rbRepBtn" data-a="rep1">Reprocesar</button>':'')+'</div></div></div>';
 }
 function cardBloque(b,j){
   var r=R[b.filas[0]];
@@ -1578,20 +1579,26 @@ function verBloque(j){
    Misma función y mismo interruptor (RAU-REP) que el Reprocesar de la barra; el rechazo y sus defectos no se borran. */
 function esPend(r){return U(r.resultado)==='RECHAZADO'&&!esAR(r);}
 function rep1(tr,r){
-  var c=tr.querySelector('.acs');
+  var c=tr.querySelector('.acs,.bts');
   c.innerHTML='<span class="rep1T">¿Pasa a Aprobado reprocesado?</span><button type="button" class="rbB rbPuede rbRepBtn" data-a="rep1si">Sí, reprocesado</button><button type="button" class="rbB sec" data-a="rep1no">No</button>';
 }
 function rep1Si(tr,r){
-  var c=tr.querySelector('.acs'),j=DET_BLQ;c.innerHTML='<span class="rep1T">Guardando…</span>';
+  var c=tr.querySelector('.acs,.bts'),j=DET_BLQ,tj=tr.classList.contains('rbCard');c.innerHTML='<span class="rep1T">Guardando…</span>';
   rpc('registro_reprocesar_directo',{p_id:r.id_auditoria,p_accion:'marcar',p_usuario:yo(),p_ids:[r.id_auditoria]}).then(function(x){
     if(!x||!x.ok)throw new Error((x&&x.error)||'No se pudo guardar.');
     var y=(x.filas||[]).filter(function(f){return f.id===r.id_auditoria;})[0];
     if(!y||!T(y.reprocesada_en))throw new Error('La base no confirmó el cambio.');
     r.resultado='APROBADO REPROCESADO';r.reprocesada_en=y.reprocesada_en;r.reprocesada_por=y.reprocesada_por;r.n_rechazos=y.rechazos;
     if(window.audLimpiarDash)window.audLimpiarDash();
-    pintar();aviso('OP '+T(r.op)+' · '+T(r.color)+': aprobado reprocesado.');
+    pintar();if(tj)abrirTarjeta(R.indexOf(r));aviso('OP '+T(r.op)+' · '+T(r.color)+': aprobado reprocesado.');
     if(DET_BLQ===j&&BL[j]&&$('rbDetV').classList.contains('on')&&!DET_ROW)verBloque(j);
   }).catch(function(e){c.innerHTML='<span class="rep1T err">'+esc(e.message)+'</span><button type="button" class="rbB sec" data-a="rep1no">Volver</button>';});
+}
+/* 22/12/2026 (Christian): en el celular, la tarjeta de cada OP-color rechazada lleva el mismo «Reprocesar»; al guardar sigue abierta */
+function abrirTarjeta(i){
+  var c=$('rbCards').querySelector('.rbHijos .rbCard[data-i="'+i+'"]');if(!c)return;
+  c.classList.add('abierta');var b=c.parentNode.closest('.rbCard');if(b)b.classList.add('abierta');
+  c.scrollIntoView({block:'center'});
 }
 function cerrarDet(){$('rbDetV').classList.remove('on','blq');DET_ROW=null;DET_BLQ=-1;}
 $('rbDetB').addEventListener('click',function(e){var a=e.target.closest('[data-a]'),tr=e.target.closest('tr[data-i]');if(!a||!tr||DET_BLQ<0)return;
@@ -1651,7 +1658,9 @@ $('rbDetV').addEventListener('click',function(e){if(e.target===this)cerrarDet();
 $('rbBody').addEventListener('dblclick',function(e){var tb=e.target.closest('tr[data-b]');if(tb){verPdf(R[BL[+tb.dataset.b].filas[0]]);return;}var tr=e.target.closest('tr[data-i]');if(tr)verPdf(R[+tr.dataset.i]);});
 $('rbCards').addEventListener('click',function(e){
   var c=e.target.closest('.rbCard');if(!c)return;var r=R[+c.dataset.i],b=e.target.closest('[data-a]');if(b&&b.closest('.rbCard')!==c)return;
-  if(b){if(b.dataset.a==='pdf')verPdf(r);else if(b.dataset.a==='mod')abrirReg(r.id_auditoria);else if(b.dataset.a==='rep')abrirRep(r);else abrirAnular(r);return;}
+  if(b){if(b.dataset.a==='pdf')verPdf(r);else if(b.dataset.a==='mod')abrirReg(r.id_auditoria);else if(b.dataset.a==='rep')abrirRep(r);
+    else if(b.dataset.a==='rep1')rep1(c,r);else if(b.dataset.a==='rep1si')rep1Si(c,r);else if(b.dataset.a==='rep1no'){pintar();abrirTarjeta(R.indexOf(r));}
+    else if(b.dataset.a==='anu')abrirAnular(r);return;}
   var ya=c.classList.contains('abierta');Array.prototype.forEach.call($('rbCards').querySelectorAll('.abierta'),function(x){if(!x.contains(c))x.classList.remove('abierta');});
   if(!ya)c.classList.add('abierta');
 });
